@@ -1,0 +1,59 @@
+name: "nt"  # name of the data file for logging, etc.
+
+# === Data description ===
+
+units_to_meters: 1            # factor to convert from input units to meters
+timestep: 3.33E-2             # in seconds, assumed constant throughout the data
+ignore_columns: []            # numeric indices of columns to ignore, starting from 0
+ignore rows: []               # numeric indices of rows to ignore, starting from 0
+drop_nan_rows: true           # if false, will interpolate NaN values with pre/next rows
+reference_frame: 0            # index of the reference time frame for resizing
+
+# === Direct mapping ===
+# Specify the names of the columns in the input CSV that contain the keypoint coordinates.
+# If a keypoint is missing, comment it out. 
+
+direct_mapping:
+  ear_left:       {x: "LeftEar_1", y: "LeftEar_2", z: "LeftEar_3"}
+  ear_right:      {x: "RightEar_1", y: "RightEar_2", z: "RightEar_3"}
+  eye_left:       {x: "LeftEye_1", y: "LeftEye_2", z: "LeftEye_3"} 
+  eye_right:      {x: "RightEye_1", y: "RightEye_2", z: "RightEye_3"}
+  nose:           {x: "Nose_1", y: "Nose_2", z: "Nose_3"}
+  #neck:           {x: "RWrist_x", y: "RWrist_y", z: "RWrist_x"}
+  #shoulder_mid:   {x: "LElbow_x", y: "LElbow_y", z: "LElbow_x"}
+  shoulder_left:  {x: "LeftShoulder_1", y: "LeftShoulder_2", z: "LeftShoulder_3"}
+  shoulder_right: {x: "RightShoulder_1", y: "RightShoulder_2", z: "RightShoulder_3"} 
+  elbow_left:     {x: "LeftElbow_1", y: "LeftElbow_2", z: "LeftElbow_3"}
+  elbow_right:    {x: "RightElbow_1", y: "RightElbow_2", z: "RightElbow_3"}
+  wrist_left:     {x: "LeftWrist_1", y: "LeftWrist_2", z: "LeftWrist_3"}
+  wrist_right:    {x: "RightWrist_1", y: "RightWrist_2", z: "RightWrist_3"}
+  #hand_left:      {x: "LAnkle_x", y: "LAnkle_y", z: "LAnkle_x"}
+  #hand_right:     {x: "HeadTop_x", y: "HeadTop_y", z: "HeadTop_x"}
+  #spine:          {x: "Neck_x", y: "Neck_y", z: "Neck_x"}
+  #hip_mid:        {x: "MidSpine_x", y: "MidSpine_y", z: "MidSpine_x"}
+  hip_left:       {x: "LeftHip_1", y: "LeftHip_2", z: "LeftHip_3"}
+  hip_right:      {x: "RightHip_1", y: "RightHip_2", z: "RightHip_3"}
+  knee_left:      {x: "LeftKnee_1", y: "LeftKnee_2", z: "LeftKnee_3"}
+  knee_right:     {x: "RightKnee_1", y: "RightKnee_2", z: "RightKnee_3"}
+  ankle_left:     {x: "LeftAnkle_1", y: "LeftAnkle_2", z: "LeftAnkle_3"}
+  ankle_right:    {x: "RightAnkle_1", y: "RightAnkle_2", z: "RightAnkle_3"}
+  #foot_left:      {x: "REar_x", y: "REar_y", z: "REar_x"}
+  #foot_right:     {x: "LEar_x", y: "LEar_y", z: "LEar_x"}
+
+# === Interpolation ===
+# If direct mappings are missing, you can interpolate them from pairs of existing keypoints.
+# Provide reference keypoints a and b, and ratio such that keypoint = a*(1-ratio) + b*ratio
+# Caution: ratio can be negative or greater than 1
+
+interpolate_mapping:
+  hip_mid:        {a: "hip_left", b: "hip_right", ratio: 0.5}
+  shoulder_mid:   {a: "shoulder_left", b: "shoulder_right", ratio: 0.5}
+  spine:          {a: "hip_mid", b: "shoulder_mid", ratio: 0.1}
+
+# === Shift mapping ===
+# If a data keypoint is shifted w.r.t. TKP25, it can be corrected by shifting its position.
+# To be implemented. 
+
+# === Triangulation ===
+# If a keypoint is missing, you may be able to triangulate it from other keypoints.
+# To be implemented.

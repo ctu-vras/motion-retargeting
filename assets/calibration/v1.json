@@ -1,0 +1,170 @@
+{
+  "eye_eye": {
+    "fit": {
+      "a": 22.997204400419964,
+      "b": 5.54430338538332e-16,
+      "r2": 1.0
+    },
+    "geom_original_sizes": {
+      "head": 0.06522531929892345
+    },
+    "geom_names": [
+      "head"
+    ],
+    "geom_idxs": [
+      0
+    ],
+    "kp_a": "BODY_25:LEye",
+    "kp_b": "BODY_25:REye"
+  },
+  "shoulder_shoulder": {
+    "fit": {
+      "a": 12.447308846872286,
+      "b": -1.0046219175044109,
+      "r2": 1.0
+    },
+    "geom_original_sizes": {
+      "ub1": 0.029913327459973393,
+      "ub2": 0.03333199345539892,
+      "ub3": 0.04016932544624999
+    },
+    "geom_names": [
+      "ub1",
+      "ub2",
+      "ub3"
+    ],
+    "geom_idxs": [
+      1,
+      1,
+      1
+    ],
+    "kp_a": "BODY_25:LShoulder",
+    "kp_b": "BODY_25:RShoulder"
+  },
+  "shoulder_elbow": {
+    "fit": {
+      "a": 12.813313180978561,
+      "b": 1.1236984520643523e-15,
+      "r2": 1.0
+    },
+    "geom_original_sizes": {
+      "left_uarm1": 0.03902191360953018
+    },
+    "geom_names": [
+      "left_uarm1"
+    ],
+    "geom_idxs": [
+      1
+    ],
+    "kp_a": "BODY_25:LShoulder",
+    "kp_b": "BODY_25:LElbow"
+  },
+  "elbow_wrist": {
+    "fit": {
+      "a": 21.534799572006936,
+      "b": -0.3976703975627649,
+      "r2": 1.0
+    },
+    "geom_original_sizes": {
+      "left_larm": 0.025886995720752957
+    },
+    "geom_names": [
+      "left_larm"
+    ],
+    "geom_idxs": [
+      1
+    ],
+    "kp_a": "BODY_25:LElbow",
+    "kp_b": "BODY_25:LWrist"
+  },
+  "neck_hip": {
+    "fit": {
+      "a": 4.553742003243518,
+      "b": -0.032410707045721326,
+      "r2": 0.9999999918023347
+    },
+    "geom_original_sizes": {
+      "lb": 0.041023991945106364,
+      "cb": 0.04529732443938829,
+      "ub1": 0.044442657940531906,
+      "ub2": 0.04102399194510638,
+      "ub3": 0.0350413264531117
+    },
+    "geom_names": [
+      "lb",
+      "cb",
+      "ub1",
+      "ub2",
+      "ub3"
+    ],
+    "geom_idxs": [
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "kp_a": "BODY_25:Neck",
+    "kp_b": "BODY_25:MidHip"
+  },
+  "hip_hip": {
+    "fit": {
+      "a": 3.515766320931479,
+      "b": 0.6250000000000001,
+      "r2": 3.5556002586645263e-12
+    },
+    "geom_original_sizes": {
+      "lb": 0.03675065945082445,
+      "cb": 0.029913327459973396
+    },
+    "geom_names": [
+      "lb",
+      "cb"
+    ],
+    "geom_idxs": [
+      1,
+      1
+    ],
+    "kp_a": "BODY_25:LHip",
+    "kp_b": "BODY_25:RHip"
+  },
+  "hip_knee": {
+    "fit": {
+      "a": 23.240618815103804,
+      "b": -1.3562704178617344,
+      "r2": 1.0
+    },
+    "geom_original_sizes": {
+      "geom:left_upper_leg1": 0.043028114180424126
+    },
+    "geom_names": [
+      "geom:left_upper_leg1"
+    ],
+    "geom_idxs": [
+      1
+    ],
+    "kp_a": "BODY_25:LHip",
+    "kp_b": "BODY_25:LKnee"
+  },
+  "knee_ankle": {
+    "fit": {
+      "a": 4.327835648205589,
+      "b": 0.6250000000000001,
+      "r2": 3.5556002586645263e-12
+    },
+    "geom_original_sizes": {
+      "geom:left_lower_leg1": 0.03302887733628934,
+      "geom:left_lower_leg2": 0.021018376486729582
+    },
+    "geom_names": [
+      "geom:left_lower_leg1",
+      "geom:left_lower_leg2"
+    ],
+    "geom_idxs": [
+      1,
+      1
+    ],
+    "kp_a": "BODY_25:LHip",
+    "kp_b": "BODY_25:LKnee"
+  }
+}
