@@ -63,8 +63,8 @@ def _canonicalize(df: pd.DataFrame,
     kp_names = sorted({c[:-2] for c in out.columns if c.endswith("_x")})
 
     # Ensure reference columns exist; if not, just return unchanged
-    ref_cols = ["shoulder_mid_x", "shoulder_mid_y", "shoulder_mid_z",  
-                "hip_mid_x", "hip_mid_y", "hip_mid_z"] 
+    ref_cols = ["Neck_x", "Neck_y", "Neck_z",  
+                "MidHip_x", "MidHip_y", "MidHip_z"]
     if not all(col in out.columns for col in ref_cols):
         return out
 
@@ -110,12 +110,12 @@ def _canonicalize(df: pd.DataFrame,
 
     # Iterate frames (rows)
     for idx in range(len(out)):
-        sx = out.at[idx, "shoulder_mid_x"]
-        sy = out.at[idx, "shoulder_mid_y"]
-        sz = out.at[idx, "shoulder_mid_z"]
-        hx = out.at[idx, "hip_mid_x"]
-        hy = out.at[idx, "hip_mid_y"]
-        hz = out.at[idx, "hip_mid_z"]
+        sx = out.at[idx, "Neck_x"]
+        sy = out.at[idx, "Neck_y"]
+        sz = out.at[idx, "Neck_z"]
+        hx = out.at[idx, "MidHip_x"]
+        hy = out.at[idx, "MidHip_y"]
+        hz = out.at[idx, "MidHip_z"]
 
         # If refs are missing, skip this frame
         if not np.isfinite([sx, sy, sz, hx, hy, hz]).all():
@@ -240,8 +240,8 @@ def convert_to_body_25(input_name: str, config_yaml: str, output_name: str) -> N
         # if sources are missing, we just leave kp as NaNs
 
     # --- Assemble output DataFrame in canonical column order ---
-    out_cols: List[str] = ["timestep"]
-    out_data: Dict[str, np.ndarray] = {"timestep": timestep}
+    out_cols: List[str] = ["time"]
+    out_data: Dict[str, np.ndarray] = {"time": timestep}
 
     for kp in BODY_25:
         out_data[f"{kp}_x"] = kp_xyz[kp]["x"]

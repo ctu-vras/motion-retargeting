@@ -10,78 +10,60 @@ import shutil
 import argparse
 from tqdm import tqdm
 
-from mimoEnv.envs.mimo_env import MIMoEnv
+from src.envs.growth import MIMoGrowthEnv
 from mimoGrowth.growth import adjust_mimo_to_age
 from mimoGrowth.scene import delete_growth_scene
 
-targets = [
+TARGETS = [
     {
         "name": "eye_eye",
-        "kp_a": "BODY_25:LEye",
-        "kp_b": "BODY_25:REye",
+        "kp_a": "LEye",
+        "kp_b": "REye",
         "geoms": [("head",0)],
     },
     {
         "name": "shoulder_shoulder",
-        "kp_a": "BODY_25:LShoulder",
-        "kp_b": "BODY_25:RShoulder",
+        "kp_a": "LShoulder",
+        "kp_b": "RShoulder",
         "geoms": [("ub1",1), ("ub2",1), ("ub3",1),],
     },
     {
         "name": "shoulder_elbow",
-        "kp_a": "BODY_25:LShoulder",
-        "kp_b": "BODY_25:LElbow",
+        "kp_a": "LShoulder",
+        "kp_b": "LElbow",
         "geoms": [("left_uarm1",1)],
     },
     {
         "name": "elbow_wrist",
-        "kp_a": "BODY_25:LElbow",
-        "kp_b": "BODY_25:LWrist",
+        "kp_a": "LElbow",
+        "kp_b": "LWrist",
         "geoms": [("left_larm",1)],
     },
     {
         "name": "neck_hip",
-        "kp_a": "BODY_25:Neck",
-        "kp_b": "BODY_25:MidHip",
+        "kp_a": "Neck",
+        "kp_b": "MidHip",
         "geoms": [("lb",0), ("cb",0), ("ub1",0), ("ub2",0), ("ub3",0),],
     },
     {
         "name": "hip_hip",
-        "kp_a": "BODY_25:LHip",
-        "kp_b": "BODY_25:RHip",
-        "geoms": [("lb",1), ("cb",1), ("ub1",0)],
+        "kp_a": "LHip",
+        "kp_b": "RHip",
+        "geoms": [("lb",1), ("cb",1)],
     },
     {
         "name": "hip_knee",
-        "kp_a": "BODY_25:LHip",
-        "kp_b": "BODY_25:LKnee",
+        "kp_a": "LHip",
+        "kp_b": "LKnee",
         "geoms": [("geom:left_upper_leg1",1)],
     },
     {
         "name": "knee_ankle",
-        "kp_a": "BODY_25:LHip",
-        "kp_b": "BODY_25:LKnee",
+        "kp_a": "LKnee",
+        "kp_b": "LAnkle",
         "geoms": [("geom:left_lower_leg1",1),("geom:left_lower_leg2",1)],
     },
 ]
-
-# ---------- Simulation environment ----------
-
-class MIMoGrowthEnv(MIMoEnv):
-    def __init__(self, scene):
-        super().__init__(scene, age=None)
-    def is_failure(self, achieved_goal, desired_goal):
-        return False
-    def is_truncated(self):
-        return False
-    def sample_goal(self):
-        return np.zeros((0,))
-    def get_achieved_goal(self):
-        return np.zeros((0,))
-    def reset_model(self):
-        self.set_state(self.init_qpos, self.init_qvel)
-        return self._get_obs()
-
 
 # ---------- MJCF geom helpers ----------
 
@@ -120,8 +102,8 @@ def fit_distance_to_geom_size(
       targets: list of dicts, each like:
         {
           "name": "upper_arm_l",                   # identifier in output
-          "kp_a": "BODY_25_LShoulder",             # site name A
-          "kp_b": "BODY_25_LElbow",                # site name B
+          "kp_a": "LShoulder",                     # site name A
+          "kp_b": "LElbow",                        # site name B
           "geoms": ["geom_upper_arm_l"],           # one or more geom names to resize together
         }
       size_range: (lo, hi) in multiplicative scale.
@@ -139,13 +121,11 @@ def fit_distance_to_geom_size(
 
     # Create base scene with target age
     growth_scene = adjust_mimo_to_age(base_age, scene_xml_path)
-    base_xml_path = f'assets/calibration/base.xml'
-    shutil.copyfile(growth_scene, base_xml_path)
-    delete_growth_scene(growth_scene)
-
-    # Load base scene and keep tree
-    base_tree = ET.parse(base_xml_path)
+    
+    # Load base scene and keep tree, delete growth scene
+    base_tree = ET.parse(growth_scene)
     base_root = base_tree.getroot()
+    delete_growth_scene(growth_scene)
 
     # Cache original sizes
     base_sizes = {}
@@ -191,7 +171,7 @@ def fit_distance_to_geom_size(
             env = MIMoGrowthEnv(new_scene)
             obs,info = env.reset()
             sample_dists[num] = np.linalg.norm(
-                env.data.site(kp_a).xpos - env.data.site(kp_b).xpos
+                env.data.site(f'BODY_25:{kp_a}').xpos - env.data.site(f'BODY_25:{kp_b}').xpos
             )
 
             env.close()
@@ -221,15 +201,17 @@ if __name__ == "__main__":
 
     ap = argparse.ArgumentParser()
     ap.add_argument("--version", default="v1", choices=["v1","v2"])
-    ap.add_argument("--age", type=str, default=6.0, help="Age for base MIMo") 
+    ap.add_argument("--age", type=float, default=6.0, help="Age for base MIMo") 
+    ap.add_argument("--samples", type=int, default=5, help="Age for base MIMo")
+    ap.add_argument("--range", type=float, default=2., help="Range of ratios to sample")
     ap.add_argument("--output", type=str, default="assets/calibration/calibration.json")
     args = ap.parse_args()
 
     fit_distance_to_geom_size(
-        scene_xml_path="assets/scenes/calibration_v1.xml", 
-        base_age=3.0,
-        targets=targets,
-        size_range=(0.5, 2),      # relative to default MIMo of that age
-        n_samples=5,
-        out_json_path="assets/calibration/v1.json",
+        scene_xml_path=f"assets/scenes/{args.version}/calibration.xml",  
+        base_age=args.age,
+        targets=TARGETS,
+        size_range=(1/args.range, args.range),      # relative to default MIMo of that age
+        n_samples=args.samples,
+        out_json_path=args.output,
     )

@@ -1,7 +1,8 @@
-name: "nt"  # name of the data file for logging, etc.
+name: "NT"  # name for the parent data folder
 
 # === Data description ===
 
+age: 6.0                      # age in months
 units_to_meters: 1            # factor to convert from input units to meters
 timestep: 3.33E-2             # in seconds, assumed constant throughout the data
 ignore_columns: []            # numeric indices of columns to ignore, starting from 0
