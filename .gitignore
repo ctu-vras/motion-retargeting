@@ -3,6 +3,7 @@ test*
 test/*
 data/*
 !data/__init__.py
+!data/example
 !data/example/__init__.py
 !data/example/config.yml
 !data/example/example.csv

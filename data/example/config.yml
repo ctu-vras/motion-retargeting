@@ -1,0 +1,72 @@
+data_dir: "data/example"  # name for the parent data folder
+input_file: "example.csv"  # csv with keypoints, should be in data_dir
+
+# === Pipeline ===
+
+preprocess: false
+calibrate: false
+compute_sizes: false
+add_mocaps: false
+retarget: true
+visualize: true
+
+# === Data description ===
+
+age: 6.0                      # age in months
+units_to_meters: 0.001         # factor to convert from input units to meters
+timestep: 3.33E-2             # in seconds, assumed constant throughout the data
+ignore_columns: []            # numeric indices of columns to ignore, starting from 0
+ignore rows: []               # numeric indices of rows to ignore, starting from 0
+drop_nan_rows: true           # if false, will interpolate NaN values with pre/next rows
+reference_frame: 0            # index of the reference time frame for resizing
+
+# === Direct mapping ===
+# Specify the names of the columns in the input CSV that contain the keypoint coordinates.
+# If a keypoint is missing, comment it out. 
+
+direct_mapping:
+  LEar:       {x: "LEar_1", y: "LEar_2", z: "LEar_3"}
+  REar:      {x: "REar_1", y: "REar_2", z: "REar_3"}
+  LEye:       {x: "LEye_1", y: "LEye_2", z: "LEye_3"} 
+  REye:      {x: "REye_1", y: "REye_2", z: "REye_3"}
+  Nose:           {x: "Nose_1", y: "Nose_2", z: "Nose_3"}
+  #Neck:           {x:, y:, z:}
+  LShoulder:  {x: "LShoulder_1", y: "LShoulder_2", z: "LShoulder_3"}
+  RShoulder: {x: "RShoulder_1", y: "RShoulder_2", z: "RShoulder_3"} 
+  LElbow:     {x: "LElbow_1", y: "LElbow_2", z: "LElbow_3"}
+  RElbow:    {x: "RElbow_1", y: "RElbow_2", z: "RElbow_3"}
+  LWrist:     {x: "LWrist_1", y: "LWrist_2", z: "LWrist_3"}
+  RWrist:    {x: "RWrist_1", y: "RWrist_2", z: "RWrist_3"}
+  #MidHip:        {x:, y:, z:}
+  LHip:       {x: "LHip_1", y: "LHip_2", z: "LHip_3"}
+  RHip:      {x: "RHip_1", y: "RHip_2", z: "RHip_3"}
+  LKnee:      {x: "LKnee_1", y: "LKnee_2", z: "LKnee_3"}
+  RKnee:     {x: "RKnee_1", y: "RKnee_2", z: "RKnee_3"}
+  LAnkle:     {x: "LAnkle_1", y: "LAnkle_2", z: "LAnkle_3"}
+  RAnkle:    {x: "RAnkle_1", y: "RAnkle_2", z: "RAnkle_3"}
+  #LHeel:        {x:, y:, z:}
+  #RHeel:        {x:, y:, z:}
+  #LBigToe:        {x:, y:, z:}
+  #RBigToe:        {x:, y:, z:}
+  #LSmallToe:        {x:, y:, z:}
+  #RSmallToe:        {x:, y:, z:}
+
+# === Interpolation ===
+# If direct mappings are missing, you can interpolate them from pairs of existing keypoints.
+# Provide reference keypoints a and b, and ratio such that keypoint = a*(1-ratio) + b*ratio
+# Caution: ratio can be negative or greater than 1
+
+interpolate_mapping:
+  MidHip:        {a: "LHip", b: "RHip", ratio: 0.5}
+  Neck:          {a: "LShoulder", b: "RShoulder", ratio: 0.5}
+
+# === Shift mapping ===
+# If a data keypoint is shifted w.r.t. TKP25, it can be corrected by shifting its position.
+# To be implemented. 
+
+# === Triangulation ===
+# If a keypoint is missing, you may be able to triangulate it from other keypoints.
+# To be implemented.
+
+# === MIMo ===
+mimo_version: "v1"   # "v1" (mitten hands) or "v2" (fingered hands)
