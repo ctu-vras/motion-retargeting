@@ -7,7 +7,7 @@ data/*
 !data/example/__init__.py
 !data/example/config.yml
 !data/example/example.csv
-simulate.py
+MUJOCO_LOG.TXT
 
 
 # Byte-compiled / optimized / DLL files
