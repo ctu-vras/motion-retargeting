@@ -2,7 +2,12 @@
 test*
 test/*
 data/*
+!data/__init__.py
+!data/example/__init__.py
+!data/example/config.yml
+!data/example/example.csv
 simulate.py
+
 
 # Byte-compiled / optimized / DLL files
 __pycache__/

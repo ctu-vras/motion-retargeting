@@ -4,7 +4,7 @@
 # Description: Automates resizing of MIMo 
 # -----------------------------------------------------------
 
-CONFIG=${1:-data/NT/config.yml}
+CONFIG=${1:-data/example/config.yml}
 
 # Read config
 DATA_DIR=$(yq -r '.data_dir' "$CONFIG")
