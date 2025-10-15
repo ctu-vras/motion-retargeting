@@ -25,25 +25,25 @@ reference_frame: 0            # index of the reference time frame for resizing
 # If a keypoint is missing, comment it out. 
 
 direct_mapping:
-  LEar:       {x: "LEar_1", y: "LEar_2", z: "LEar_3"}
-  REar:      {x: "REar_1", y: "REar_2", z: "REar_3"}
-  LEye:       {x: "LEye_1", y: "LEye_2", z: "LEye_3"} 
-  REye:      {x: "REye_1", y: "REye_2", z: "REye_3"}
+  LEar:       {x: "LeftEar_1", y: "LeftEar_2", z: "LeftEar_3"}
+  REar:      {x: "RightEar_1", y: "RightEar_2", z: "RightEar_3"}
+  LEye:       {x: "LeftEye_1", y: "LeftEye_2", z: "LeftEye_3"} 
+  REye:      {x: "RightEye_1", y: "RightEye_2", z: "RightEye_3"}
   Nose:           {x: "Nose_1", y: "Nose_2", z: "Nose_3"}
   #Neck:           {x:, y:, z:}
-  LShoulder:  {x: "LShoulder_1", y: "LShoulder_2", z: "LShoulder_3"}
-  RShoulder: {x: "RShoulder_1", y: "RShoulder_2", z: "RShoulder_3"} 
-  LElbow:     {x: "LElbow_1", y: "LElbow_2", z: "LElbow_3"}
-  RElbow:    {x: "RElbow_1", y: "RElbow_2", z: "RElbow_3"}
-  LWrist:     {x: "LWrist_1", y: "LWrist_2", z: "LWrist_3"}
-  RWrist:    {x: "RWrist_1", y: "RWrist_2", z: "RWrist_3"}
+  LShoulder:  {x: "LeftShoulder_1", y: "LeftShoulder_2", z: "LeftShoulder_3"}
+  RShoulder: {x: "RightShoulder_1", y: "RightShoulder_2", z: "RightShoulder_3"} 
+  LElbow:     {x: "LeftElbow_1", y: "LeftElbow_2", z: "LeftElbow_3"}
+  RElbow:    {x: "RightElbow_1", y: "RightElbow_2", z: "RightElbow_3"}
+  LWrist:     {x: "LeftWrist_1", y: "LeftWrist_2", z: "LeftWrist_3"}
+  RWrist:    {x: "RightWrist_1", y: "RightWrist_2", z: "RightWrist_3"}
   #MidHip:        {x:, y:, z:}
-  LHip:       {x: "LHip_1", y: "LHip_2", z: "LHip_3"}
-  RHip:      {x: "RHip_1", y: "RHip_2", z: "RHip_3"}
-  LKnee:      {x: "LKnee_1", y: "LKnee_2", z: "LKnee_3"}
-  RKnee:     {x: "RKnee_1", y: "RKnee_2", z: "RKnee_3"}
-  LAnkle:     {x: "LAnkle_1", y: "LAnkle_2", z: "LAnkle_3"}
-  RAnkle:    {x: "RAnkle_1", y: "RAnkle_2", z: "RAnkle_3"}
+  LHip:       {x: "LeftHip_1", y: "LeftHip_2", z: "LeftHip_3"}
+  RHip:      {x: "RightHip_1", y: "RightHip_2", z: "RightHip_3"}
+  LKnee:      {x: "LeftKnee_1", y: "LeftKnee_2", z: "LeftKnee_3"}
+  RKnee:     {x: "RightKnee_1", y: "RightKnee_2", z: "RightKnee_3"}
+  LAnkle:     {x: "LeftAnkle_1", y: "LeftAnkle_2", z: "LeftAnkle_3"}
+  RAnkle:    {x: "RightAnkle_1", y: "RightAnkle_2", z: "RightAnkle_3"}
   #LHeel:        {x:, y:, z:}
   #RHeel:        {x:, y:, z:}
   #LBigToe:        {x:, y:, z:}
