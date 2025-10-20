@@ -266,6 +266,7 @@ def add_all(
     proxy_prefix: str = "proxy_",
     mocap_prefix: str = "mocap_",
     initial_poses: dict | None = None,
+    ignore_kps: list[str] | None = None,
     solref: str = "0.01 1",
     solimp: str = "0.9 0.95 0.001",
     data_path: str | None = None,
@@ -276,6 +277,10 @@ def add_all(
 
     # Add active keypoints as mocaps
     active_keypoints = _body25_names_from_data(data_path) if data_path else None
+    if ignore_kps is not None:
+        print(f"[warn] Ignoring keypoints: {ignore_kps}")
+        active_keypoints = [k for k in active_keypoints if k.split(':')[1] not in ignore_kps]
+    print(active_keypoints)
     add_mocaps_for_proxy_sites(path_out, path_out,proxy_prefix, mocap_prefix, initial_poses, active_keypoints)
 
     add_welds_proxy_to_mocap(path_out, path_out, proxy_prefix, mocap_prefix, solref, solimp)
@@ -292,8 +297,9 @@ if __name__ == "__main__":
     ap.add_argument("--proxy_prefix", default="proxy_", help="Prefix for proxy sites")
     ap.add_argument("--mocap_prefix", default="mocap_", help="Prefix for mocap sites")
     ap.add_argument("--initial_poses", default=None, help="Path to initial poses YAML")
+    ap.add_argument("--ignore_kps", nargs="*", help="Names of keypoints to ignore.")
     ap.add_argument("--solref", default="0.001 1", help="solref for welds")
-    ap.add_argument("--solimp", default="0.999 0.9995 0.0001", help="solimp for welds")
+    ap.add_argument("--solimp", default="0.99 0.995 0.0001", help="solimp for welds")
     args = ap.parse_args()
 
     add_all(
@@ -303,6 +309,7 @@ if __name__ == "__main__":
         proxy_prefix=args.proxy_prefix,
         mocap_prefix=args.mocap_prefix,
         initial_poses=args.initial_poses,
+        ignore_kps=args.ignore_kps,
         solref=args.solref,
         solimp=args.solimp,
     )

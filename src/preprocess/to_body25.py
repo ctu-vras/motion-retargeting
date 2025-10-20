@@ -159,6 +159,86 @@ def _canonicalize(df: pd.DataFrame,
 
     return out
 
+def _standardize(df: pd.DataFrame,
+               kp_a: str = "MidHip",
+               kp_b: str = "Neck",
+               eps: float = 1e-12) -> pd.DataFrame:
+    """
+    Standardize coordinates so that, for each frame (row) the distance between
+    kp_a and kp_b is equal to the median distance between them.
+
+    Assumptions:
+      - DataFrame has columns named like '<kp>_x', '<kp>_y', '<kp>_z' for a set of keypoints.
+      - 'time' column (if present) is preserved and not transformed.
+
+    Returns:
+      A NEW DataFrame with transformed coordinates; original is not modified.
+    """
+
+    # Make a copy to avoid mutating caller data
+    out = df.copy()
+
+    # Collect all keypoint base names from the *_x columns
+    kp_names = sorted({c[:-2] for c in out.columns if c.endswith("_x")})
+
+
+    # Compute distance between kp_a and kp_b in every frame
+    if not all(f"{k}_{ax}" in out.columns for k in [kp_a, kp_b] for ax in ["x","y","z"]):
+        raise ValueError(f"Missing coordinates for {kp_a} or {kp_b}")
+
+    diff = out[[f"{kp_a}_x", f"{kp_a}_y", f"{kp_a}_z"]].values - \
+           out[[f"{kp_b}_x", f"{kp_b}_y", f"{kp_b}_z"]].values
+    dists = np.linalg.norm(diff, axis=1)
+
+    # Compute median distance
+    median_dist = np.nanmedian(dists)
+    if not np.isfinite(median_dist) or median_dist < eps:
+        raise ValueError(f"Invalid median distance ({median_dist}) between {kp_a} and {kp_b}")
+
+    # Iterate frames (rows)
+    for idx in range(len(out)):
+        sx = out.at[idx, f"{kp_a}_x"]
+        sy = out.at[idx, f"{kp_a}_y"]
+        sz = out.at[idx, f"{kp_a}_z"]
+        hx = out.at[idx, f"{kp_b}_x"]
+        hy = out.at[idx, f"{kp_b}_y"]
+        hz = out.at[idx, f"{kp_b}_z"]
+
+        # If refs are missing, skip this frame
+        if not np.isfinite([sx, sy, sz, hx, hy, hz]).all():
+            continue
+
+        # Extract distance from original vector
+        kp_a_orig = np.array([sx, sy, sz], dtype=float)
+        kp_b_orig = np.array([hx, hy, hz], dtype=float)
+        orig_vec = kp_b_orig - kp_a_orig
+        orig_dist = float(np.linalg.norm(orig_vec))
+        center = (kp_a_orig + kp_b_orig) / 2
+        
+        if orig_dist < eps:
+            # Degenerate frame; nothing to do
+            continue
+
+        # Uniform scale so ||v|| = 1
+        scale = median_dist / orig_dist
+
+        # Apply transform to every kp present in this row
+        for kp in kp_names:
+            x_col, y_col, z_col = f"{kp}_x", f"{kp}_y", f"{kp}_z"
+            if x_col not in out.columns or y_col not in out.columns or z_col not in out.columns:
+                continue
+            x, y, z = out.at[idx, x_col], out.at[idx, y_col], out.at[idx, z_col]
+            if not np.isfinite([x, y, z]).all():
+                # Leave missing points unchanged
+                continue
+            p = np.array([x, y, z], dtype=float)
+            p = center + (p - center) * scale
+            out.at[idx, x_col] = p[0]
+            out.at[idx, y_col] = p[1]
+            out.at[idx, z_col] = p[2]
+
+    return out
+
 def convert_to_body_25(input_name: str, config_yaml: str, output_name: str) -> None:
     
     # Load config
@@ -253,10 +333,15 @@ def convert_to_body_25(input_name: str, config_yaml: str, output_name: str) -> N
     out_df.to_csv(f'{output_name}', index=False)
     print(f"Saved BODY_25 file → {output_name}")
 
-    # --- Canonicalize ---
+    # --- Canonicalize ---  # MidHip at [0,-1,0] and Neck at [0,0,0]
     canonical_df = _canonicalize(out_df)
     canonical_df.to_csv(f'{output_name[:-4]}_canonical.csv', index=False)
     print(f"Saved canonical BODY_25 file → {output_name[:-4]}_canonical.csv")
+
+    # --- Standardize ---   # All frames with equal distance between MidHip and Neck
+    standard_df = _standardize(out_df)
+    standard_df.to_csv(f'{output_name[:-4]}_standard.csv', index=False)
+    print(f"Saved standard BODY_25 file → {output_name[:-4]}_standard.csv")
 
 
 def main():

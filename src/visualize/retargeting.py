@@ -56,6 +56,7 @@ def animate_two_keypoint_csvs(
     csv_a: str,
     csv_b: str,
     out_path: str | None = None,
+    ignore_kps: list[str] | None = None,
     fps: int = 30,
     title_a: str = "A",
     title_b: str = "B",
@@ -73,6 +74,9 @@ def animate_two_keypoint_csvs(
     df_a = pd.read_csv(csv_a)
     df_b = pd.read_csv(csv_b)
     names = _kp_names_from_BODY25()
+    if ignore_kps is not None and len(ignore_kps) > 0:
+        print("[warn] Ignoring keypoints:", ignore_kps)
+        names = [n for n in names if n not in ignore_kps]
 
     A = _extract_xyz_df(df_a, names)  # (T1,K,3)
     B = _extract_xyz_df(df_b, names)  # (T2,K,3)
@@ -225,6 +229,7 @@ if __name__ == "__main__":
     ap.add_argument("--data", required=True, help="First BODY_25 CSV (e.g., data)")
     ap.add_argument("--retargeted", required=True, help="Second BODY_25 CSV (e.g., simulator)")
     ap.add_argument("--out", default=None, help="Output path (.gif or .mp4) or omit to show window")
+    ap.add_argument("--ignore_kps", nargs="*", help="Names of keypoints to ignore.")
     ap.add_argument("--fps", type=int, default=30)
     ap.add_argument("--title_a", default="Data")
     ap.add_argument("--title_b", default="Sim")
@@ -233,7 +238,8 @@ if __name__ == "__main__":
     args = ap.parse_args()
 
     animate_two_keypoint_csvs(
-        args.data, args.retargeted, out_path=args.out, fps=args.fps,
+        args.data, args.retargeted, out_path=args.out,
+        ignore_kps=args.ignore_kps, fps=args.fps,
         title_a=args.title_a, title_b=args.title_b,
         elev=args.elev, azim=args.azim
     )

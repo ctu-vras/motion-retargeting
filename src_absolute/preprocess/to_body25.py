@@ -1,0 +1,272 @@
+#!/usr/bin/env python3
+"""
+Converts any input data csv into the appropriate BODY_25 format for retargeting.
+
+- Input:
+    * CSV with arbitrary column names.
+    * YAML config.
+- Output:
+    * CSV with columns: time | <kp>_x | <kp>_y | <kp>_z for the BODY_25 keypoints.
+    * Same CSV with values in canonical space: hip_mid at [0,-1,0] and shoulder_mid at [0,0,0].
+- Behavior:
+    * Uses direct_mapping when columns exist.
+    * Uses interpolate_mapping as linear blends if sources exist.
+    * Leaves missing values as NaN (empty in CSV).
+    * Does NOT drop rows or inpaint/interpolate over time.
+"""
+
+from __future__ import annotations
+import argparse
+from typing import Dict, List, Optional
+
+import numpy as np
+import pandas as pd
+import yaml
+
+from ..utils import BODY_25
+
+def _get_series(df: pd.DataFrame, name: Optional[str], T: int) -> np.ndarray:
+    """Return a float array from df[name]; NaNs if name missing/None."""
+    if not name:
+        return np.full(T, np.nan, dtype=float)
+    if name not in df.columns:
+        return np.full(T, np.nan, dtype=float)
+    # Coerce to float; non-numeric will become NaN
+    return pd.to_numeric(df[name], errors="coerce").to_numpy(dtype=float)
+
+import numpy as np
+import pandas as pd
+
+def _canonicalize(df: pd.DataFrame,
+                  hip_mid_target: np.ndarray = np.array([0.0, -1.0, 0.0]),
+                  shoulder_mid_target: np.ndarray = np.array([0.0, 0.0, 0.0]),
+                  eps: float = 1e-12) -> pd.DataFrame:
+    """
+    Canonicalize coordinates so that, for each frame (row):
+      - shoulder_mid maps to [0, 0, 0]
+      - hip_mid maps to [0, -1, 0]
+    via a per-frame similarity transform (translation, uniform scale, rotation).
+
+    Assumptions:
+      - DataFrame has columns named like '<kp>_x', '<kp>_y', '<kp>_z' for a set of keypoints.
+      - 'time' column (if present) is preserved and not transformed.
+      - If required reference coords are NaN in a frame, that frame is left unchanged.
+
+    Returns:
+      A NEW DataFrame with transformed coordinates; original is not modified.
+    """
+
+    # Make a copy to avoid mutating caller data
+    out = df.copy()
+
+    # Collect all keypoint base names from the *_x columns
+    kp_names = sorted({c[:-2] for c in out.columns if c.endswith("_x")})
+
+    # Ensure reference columns exist; if not, just return unchanged
+    ref_cols = ["Neck_x", "Neck_y", "Neck_z",  
+                "MidHip_x", "MidHip_y", "MidHip_z"]
+    if not all(col in out.columns for col in ref_cols):
+        return out
+
+    # Helper: rotation matrix that rotates vector a onto b
+    def _rot_align(a: np.ndarray, b: np.ndarray) -> np.ndarray:
+        """
+        Returns a 3x3 rotation matrix R such that R @ a ≈ b.
+        If a or b is near-zero, returns identity.
+        """
+        an = np.linalg.norm(a)
+        bn = np.linalg.norm(b)
+        if an < eps or bn < eps:
+            return np.eye(3)
+        a = a / an
+        b = b / bn
+        v = np.cross(a, b)
+        c = float(np.clip(np.dot(a, b), -1.0, 1.0))
+        s = np.linalg.norm(v)
+
+        if s < eps:
+            # a and b are parallel or anti-parallel
+            if c > 0.0:
+                return np.eye(3)
+            # 180° rotation around any axis orthogonal to a
+            # Find an orthogonal vector
+            ortho = np.array([1.0, 0.0, 0.0])
+            if abs(a[0]) > 0.9:
+                ortho = np.array([0.0, 1.0, 0.0])
+            axis = np.cross(a, ortho)
+            axis /= (np.linalg.norm(axis) + eps)
+            K = np.array([[0, -axis[2], axis[1]],
+                          [axis[2], 0, -axis[0]],
+                          [-axis[1], axis[0], 0]], dtype=float)
+            return -np.eye(3) + 2 * np.outer(axis, axis)
+        # Rodrigues’ formula
+        K = np.array([[0, -v[2], v[1]],
+                      [v[2], 0, -v[0]],
+                      [-v[1], v[0], 0]], dtype=float)
+        R = np.eye(3) + K + K @ K * ((1 - c) / (s**2 + eps))
+        return R
+
+    target = hip_mid_target - shoulder_mid_target
+
+    # Iterate frames (rows)
+    for idx in range(len(out)):
+        sx = out.at[idx, "Neck_x"]
+        sy = out.at[idx, "Neck_y"]
+        sz = out.at[idx, "Neck_z"]
+        hx = out.at[idx, "MidHip_x"]
+        hy = out.at[idx, "MidHip_y"]
+        hz = out.at[idx, "MidHip_z"]
+
+        # If refs are missing, skip this frame
+        if not np.isfinite([sx, sy, sz, hx, hy, hz]).all():
+            continue
+
+        # Compute target vector from shoulder to hip
+        target = hip_mid_target - shoulder_mid_target
+
+        # Compute data vector from shoulder to hip
+        shoulder_mid = np.array([sx, sy, sz], dtype=float)
+        hip_mid = np.array([hx, hy, hz], dtype=float)
+        v = hip_mid - shoulder_mid
+
+        # Scale and rotate everything w.r.t. v -> target
+        dist = float(np.linalg.norm(v))
+        if dist < eps:
+            # Degenerate frame; nothing to do
+            continue
+
+        # Uniform scale so ||v|| = 1
+        scale = 1.0 / dist
+
+        # Rotation to align v to target [0, -1, 0]
+        R = _rot_align(v, target)
+
+        # Apply transform to every kp present in this row
+        for kp in kp_names:
+            x_col, y_col, z_col = f"{kp}_x", f"{kp}_y", f"{kp}_z"
+            if x_col not in out.columns or y_col not in out.columns or z_col not in out.columns:
+                continue
+            x, y, z = out.at[idx, x_col], out.at[idx, y_col], out.at[idx, z_col]
+            if not np.isfinite([x, y, z]).all():
+                # Leave missing points unchanged
+                continue
+            p = np.array([x, y, z], dtype=float)
+            p = (p - (shoulder_mid-shoulder_mid_target)) * scale
+            p = R @ p
+            out.at[idx, x_col] = p[0]
+            out.at[idx, y_col] = p[1]
+            out.at[idx, z_col] = p[2]
+
+    return out
+
+def convert_to_body_25(input_name: str, config_yaml: str, output_name: str) -> None:
+    
+    # Load config
+    with open(config_yaml, "r") as f:
+        cfg = yaml.safe_load(f) or {}
+
+    # Load CSV
+    try:
+        df = pd.read_csv(f'{input_name}')
+    except FileNotFoundError:
+        print(f"Could not find input CSV: {input_name}")
+        return
+    T = len(df)
+
+    # --- Handle ignores (columns/rows) ---
+    # Columns: numeric indices starting at 0
+    ignore_columns = cfg.get("ignore_columns", []) or []
+    if ignore_columns:
+        # Keep only columns not in ignore list
+        keep_mask = [i for i in range(df.shape[1]) if i not in ignore_columns]
+        df = df.iloc[:, keep_mask]
+
+    # Rows: the config example uses "ignore rows" (with a space).
+    ignore_rows = cfg.get("ignore_rows", cfg.get("ignore rows", [])) or []
+    if ignore_rows:
+        df = df.drop(index=ignore_rows).reset_index(drop=True)
+        T = len(df)
+
+    # --- Timebase (constant timestep from config) ---
+    dt = float(cfg.get("timestep", 0.0333))
+    timestep = np.arange(T, dtype=float) * dt
+
+    # --- Global scale (units -> meters) ---
+    units_to_meters = float(cfg.get("units_to_meters", 1.0))
+
+    # --- Direct mapping ---
+    direct_map: Dict[str, Dict[str, str]] = cfg.get("direct_mapping", {}) or {}
+
+    # Prepare per-kp xyz arrays (initialized to NaN)
+    kp_xyz: Dict[str, Dict[str, np.ndarray]] = {
+        kp: {"x": np.full(T, np.nan), "y": np.full(T, np.nan), "z": np.full(T, np.nan)}
+        for kp in BODY_25
+    }
+
+    # Fill from direct_mapping where possible
+    for kp, spec in direct_map.items():
+        if kp not in kp_xyz:
+            # If config mentions a kp that's not in BODY_25 list, skip silently
+            continue
+        x = _get_series(df, spec.get("x"), T)
+        y = _get_series(df, spec.get("y"), T)
+        z = _get_series(df, spec.get("z"), T)
+        # Scale to meters
+        kp_xyz[kp]["x"] = x * units_to_meters
+        kp_xyz[kp]["y"] = y * units_to_meters
+        kp_xyz[kp]["z"] = z * units_to_meters
+
+    # --- Interpolate mapping (linear blend): p = (1-r)*a + r*b ---
+    interp_map: Dict[str, Dict[str, object]] = cfg.get("interpolate_mapping", {}) or {}
+    for kp, spec in interp_map.items():
+        if kp not in kp_xyz:
+            continue
+        a_name = spec.get("a")
+        b_name = spec.get("b")
+        r = float(spec.get("ratio", 0.5))
+
+        # Only proceed if sources exist in kp_xyz; otherwise leave NaNs
+        if a_name in kp_xyz and b_name in kp_xyz:
+            for ax in ("x", "y", "z"):
+                a = kp_xyz[a_name][ax]
+                b = kp_xyz[b_name][ax]
+                # blend with NaN-aware rule: if either is NaN, result is NaN
+                out = (1.0 - r) * a + r * b
+                mask = np.isfinite(a) & np.isfinite(b)
+                # Where either source is NaN, keep NaN
+                tmp = np.full(T, np.nan, dtype=float)
+                tmp[mask] = out[mask]
+                kp_xyz[kp][ax] = tmp
+        # if sources are missing, we just leave kp as NaNs
+
+    # --- Assemble output DataFrame in canonical column order ---
+    out_cols: List[str] = ["time"]
+    out_data: Dict[str, np.ndarray] = {"time": timestep}
+
+    for kp in BODY_25:
+        out_data[f"{kp}_x"] = kp_xyz[kp]["x"]
+        out_data[f"{kp}_y"] = kp_xyz[kp]["y"]
+        out_data[f"{kp}_z"] = kp_xyz[kp]["z"]
+        out_cols.extend([f"{kp}_x", f"{kp}_y", f"{kp}_z"])
+
+    out_df = pd.DataFrame(out_data, columns=out_cols)
+    out_df.to_csv(f'{output_name}', index=False)
+    print(f"Saved BODY_25 file → {output_name}")
+
+    # --- Canonicalize ---
+    canonical_df = _canonicalize(out_df)
+    canonical_df.to_csv(f'{output_name[:-4]}_canonical.csv', index=False)
+    print(f"Saved canonical BODY_25 file → {output_name[:-4]}_canonical.csv")
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--input", required=True, help="Path to input CSV") 
+    ap.add_argument("--config", required=True, help="Path to YAML config")
+    ap.add_argument("--output", required=True, help="Path to output BODY_25 CSV")
+    args = ap.parse_args()
+    convert_to_body_25(args.input, args.config, args.output)
+
+
+if __name__ == "__main__":
+    main()

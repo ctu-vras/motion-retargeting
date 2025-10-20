@@ -11,6 +11,7 @@ DATA_DIR=$(yq -r '.data_dir' "$CONFIG")
 INPUT_PATH=$(yq -r '.input_file' "$CONFIG")
 INPUT_CSV="$DATA_DIR/$INPUT_PATH"
 MIMO_VERSION=$(yq -r '.mimo_version' "$CONFIG")
+IGNORE_KPS=$(yq -r '.ignore_kps' "$CONFIG")
 
 
 mkdir -p \
@@ -35,7 +36,7 @@ echo "  Output Dir:      $DATA_DIR"
 echo
 
 # --- Pipeline stages ---
-if [[ "$PREPROCESS" == "true" ]]; then
+if [[ "$PREPROCESS" == "true" || "$PREPROCESS" == 1 ]]; then
     echo "Preprocessing"
     python -m src.preprocess.to_body25 \
         --input "$DATA_DIR/$INPUT_PATH" \
@@ -43,45 +44,48 @@ if [[ "$PREPROCESS" == "true" ]]; then
         --config "$CONFIG"
 fi
 
-if [[ "$CALIBRATE" == "true" ]]; then
+if [[ "$CALIBRATE" == "true" || "$CALIBRATE" == 1 ]]; then
     echo "Calibration" 
     python -m src.resize.calibration \
         --output "$DATA_DIR/calibration/$MIMO_VERSION.json"
 fi
 
-if [[ "$COMPUTE_SIZES" == "true" ]]; then
+if [[ "$COMPUTE_SIZES" == "true" || "$COMPUTE_SIZES" == 1 ]]; then
     echo "Computing sizes"
     python -m src.resize.compute \
         --calibration "$DATA_DIR/calibration/$MIMO_VERSION.json" \
-        --body25 "$DATA_DIR/preprocessed/body25.csv" \
+        --body25 "$DATA_DIR/preprocessed/body25_standard.csv" \
         --output_sizes "$DATA_DIR/resized/sizes.json" \
         --output_scene "$DATA_DIR/scenes/resized.xml"
 fi
 
-if [[ "$ADD_MOCAPS" == "true" ]]; then
+if [[ "$ADD_MOCAPS" == "true" || "$ADD_MOCAPS" == 1 ]]; then
     echo "Adding mocaps"
     python -m src.resize.add_mocaps \
         --input "$DATA_DIR/scenes/resized.xml" \
         --output "$DATA_DIR/scenes/mocaps.xml" \
-        --data "$DATA_DIR/preprocessed/body25.csv"
+        --data "$DATA_DIR/preprocessed/body25_standard.csv" \
+        --ignore_kps "$IGNORE_KPS"
 
     python -m src.resize.fix_mocaps \
         --input "$DATA_DIR/scenes/mocaps.xml" \
         --output "$DATA_DIR/scenes/final.xml"
 fi
 
-if [[ "$RETARGET" == "true" ]]; then
+if [[ "$RETARGET" == "true" || "$RETARGET" == 1 ]]; then
     echo "Retargeting"
     python -m src.retarget.keypoints \
         --scene "$DATA_DIR/scenes/final.xml" \
-        --data "$DATA_DIR/preprocessed/body25.csv" \
+        --data "$DATA_DIR/preprocessed/body25_standard.csv" \
         --output "$DATA_DIR/retargeted/keypoints.csv" \
-        --steps_per_frame 10
+        --steps_per_frame 1 \
+        --ignore_kps "$IGNORE_KPS"
 fi
 
-if [[ "$VISUALIZE" == "true" ]]; then
+if [[ "$VISUALIZE" == "true" || "$VISUALIZE" == 1 ]]; then
     echo "Visualizing"
     python -m src.visualize.retargeting \
-        --data "$DATA_DIR/preprocessed/body25.csv" \
-        --retargeted "$DATA_DIR/retargeted/keypoints.csv"
+        --data "$DATA_DIR/preprocessed/body25_standard.csv" \
+        --retargeted "$DATA_DIR/retargeted/keypoints.csv" \
+        --ignore_kps "$IGNORE_KPS"
 fi

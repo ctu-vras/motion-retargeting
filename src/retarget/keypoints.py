@@ -3,6 +3,7 @@ import re
 import time
 import numpy as np
 import pandas as pd
+from tqdm import tqdm
 import mujoco
 from mujoco import viewer
 import imageio.v2 as imageio  # for GIF/MP4 writing
@@ -85,7 +86,7 @@ def retarget(
     out_path: str | None = None,      # None → on-screen passive viewer; else write GIF/MP4
     fps: float = 30.0,
     use_orientation: bool = True,
-    site_subset: list[str] | None = None,
+    ignore_kps: list[str] | None = None,
     steps_per_frame: int = 1,
     steps_init: int = 10,
     realtime: bool = False,           # only used in viewer mode
@@ -107,7 +108,7 @@ def retarget(
         if not mname.startswith("mocap_"):
             continue
         short = mname.split("BODY_25:")[-1]
-        if (site_subset is None) or (short in site_subset):
+        if (ignore_kps is None) or (short not in ignore_kps):
             targets.append((short, midx))
     targets.sort()
     if not targets:
@@ -145,7 +146,7 @@ def retarget(
     # Prepare collection
     tracked_rows = []   # list of dicts → DataFrame at the end
 
-    for row_idx, row in df.iterrows():
+    for row_idx, row in tqdm(df.iterrows()):
         for short, midx in targets:
             p = _row_xyz(row, short)
             if np.isfinite(p).all():
@@ -204,6 +205,7 @@ if __name__ == "__main__":
     ap.add_argument("--scene", required=True, help="Path to base MJCF scene (XML).")
     ap.add_argument("--data", required=True, help="Path to CSV with motion data.")
     ap.add_argument("--output", help="Path to output video.")
+    ap.add_argument("--ignore_kps", nargs="*", help="Names of keypoints to ignore.")
     ap.add_argument("--fps", type=float, default=30.0, help="Frames per second")
     ap.add_argument("--steps_per_frame", type=int, default=1, help="How many physics steps per frame.")
     ap.add_argument("--steps_init", type=int, default=10, help="How many physics steps at .")
@@ -214,8 +216,8 @@ if __name__ == "__main__":
         csv_path=args.data,
         out_path=args.output,
         fps=args.fps,          
-        use_orientation=True,       # recommended for welded rigs
-        site_subset=None,           # or e.g. ["MidHip","MidShoulder","LShoulder","LElbow","LWrist"]
+        use_orientation=False,       # recommended for welded rigs
+        ignore_kps=None,            # e.g. ["LEar", "REar"] 
         realtime=True,              # set True to pace wall-clock
         steps_per_frame=args.steps_per_frame,          # raise (e.g. 2–5) if the sim is stiff
         steps_init=args.steps_init,          # raise (e.g. 2–5) if the sim is stiff
