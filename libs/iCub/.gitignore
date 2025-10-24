@@ -1,0 +1,12 @@
+MUJOCO_LOG.TXT
+.vscode/
+MJDATA.TXT
+MJMODEL.TXT
+*.pdf
+*__pycache__*
+*report_including_taxels.txt
+build/
+dist/
+*.egg-info/
+*.egg
+*.whl
