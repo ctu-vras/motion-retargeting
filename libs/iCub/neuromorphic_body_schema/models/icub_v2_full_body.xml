@@ -220,7 +220,7 @@
                                     <body name="r_elbow_1" pos="-0.127457 -0.0224999 0.049681">
                                         <inertial pos="-0.00673913 0.0188019 -0.00465769" quat="0.889627 0.287374 0.352074 0.0449803" mass="0.267903" diaginertia="0.0100112 0.0100037 0.00998517"/>
                                         <joint name="r_elbow" pos="0 0 0" axis="0 1 0" range="-0.05235987755982989 1.3089969389957472" damping="27.5"/>
-                                        <site name="BODY_25:RElbow" type="sphere" size=".005 .005 .005" pos="0 0 0" rgba="0 0 0 1"/>
+                                        <site name="BODY_25:RElbow" type="sphere" size=".005" pos="0 0.0224999 0" rgba="0 0 0 1"/>
                                         <geom pos="0.25939 0.0224999 -0.0850326" type="mesh" rgba="0.9 0.9 0.9 1" mesh="sim_sea_2-5_r_elbow_prosup_prt-binary"/>
                                         <body name="r_forearm" pos="-0.0384624 0.0224999 -0.00522317">
                                             <inertial pos="-0.0404391 -0.000328 0.00532733" quat="0.380022 0.595027 0.594184 0.385319" mass="0.6347" diaginertia="0.000672292 0.000601594 0.000322074"/>
@@ -359,7 +359,7 @@
                                     <body name="l_elbow_1" pos="0.127489 -0.0339999 0.0496898">
                                         <inertial pos="0.00673913 0.0303019 -0.00465769" quat="-0.287465 0.889618 -0.0449192 0.35203" mass="0.267903" diaginertia="0.0100112 0.0100037 0.00998517"/>
                                         <joint name="l_elbow" pos="0 0 0" axis="0 -1 0" range="-0.05235987755982989 1.3089969389957472" damping="27.5"/>
-                                        <site name="BODY_25:LElbow" type="sphere" size=".005 .005 .005" pos="0 0 0" rgba="0 0 0 1"/>
+                                        <site name="BODY_25:LElbow" type="sphere" size=".005" pos="0 0.0339999 0" rgba="0 0 0 1"/>
                                         <geom pos="-0.25939 0.0339999 -0.0850326" type="mesh" rgba="0.9 0.9 0.9 1" mesh="sim_sea_2-5_l_elbow_prosup_prt-binary"/>
                                         <body name="l_forearm" pos="0.0384624 0.0339999 -0.00522317">
                                             <inertial pos="0.0404512 -0.000686 0.00532363" quat="0.589221 0.393032 0.373008 0.599341" mass="0.636185" diaginertia="0.000674371 0.000605037 0.000323383"/>
