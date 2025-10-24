@@ -7,6 +7,7 @@ data/*
 !data/example/__init__.py
 !data/example/config.yml
 !data/example/example.csv
+!data/example_iCub/
 MUJOCO_LOG.TXT
 
 
