@@ -114,6 +114,7 @@
         
         <body name="icub" pos="0.0 0.0 0.63" mocap="true">
             <inertial pos="0.0248821 0.000103947 -0.0440806" quat="-0.110211 -0.1112 -0.697807 0.698966" mass="5.09143" diaginertia="0.0254684 0.0196552 0.0139679"/>
+            <site name="BODY_25:MidHip" type="sphere" size=".005" pos="0.0064515 0 -0.119913" rgba="0 0 0 1"/>
             <geom pos="-0.0364 0 0.032" quat="0.5 0.5 -0.5 -0.5" type="mesh" rgba="0.9 0.9 0.9 1" mesh="sim_sea_2-5_root_link_prt-binary"/>
             <body name="r_hip_1" pos="0.0064515 0.026 -0.119913" quat="0 0 0 -1">
                 <inertial pos="-0.0005145 -0.0380753 -7.1e-05" quat="-0.707742 0.702832 -0.0481733 -0.0529812" mass="0.919978" diaginertia="0.000580144 0.000574638 0.000404252"/>
@@ -198,6 +199,7 @@
                     <body name="chest" pos="0 0.05 0.0628421" >
                         <inertial pos="0.000188619 0.073091 -0.0472381" quat="0.715214 -0.0122675 0.00447107 0.698784" mass="7.638" diaginertia="0.0440944 0.0430339 0.0260442"/>
                         <joint name="torso_yaw" pos="0 0 0" axis="0 -1 0" range="-0.7504915783575618 0.7504915783575618" damping="27.5"/>
+                        <site name="BODY_25:Neck" type="sphere" size=".005" pos="0 0.0928 0.0079693" rgba="0 0 0 1"/>
                         <geom pos="0 0.0928 -0.024189" type="mesh" rgba="0.57647 0.1176 0.7882 1" mesh="chest_hull_1" contype="0" conaffinity="0"/>
                         <geom pos="0 0.0928 -0.024189" type="mesh" rgba="0.57647 0.1176 0.7882 1" mesh="chest_hull_2" contype="0" conaffinity="0"/>
                         <geom pos="0 0.0928 -0.024189" type="mesh" rgba="0.57647 0.1176 0.7882 1" mesh="chest_hull_3"/>
