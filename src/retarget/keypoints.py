@@ -97,9 +97,14 @@ def retarget(
     - If out_path is not None: offscreen render to GIF/MP4 (requires imageio; MP4 needs imageio-ffmpeg).
     """
     # init env (mocaps already aligned from XML)
-    env = Env(os.path.abspath(scene_xml_path))
-    env.reset()
-    model, data = env.model, env.data
+    if "iCub" in scene_xml_path:
+        model = mujoco.MjModel.from_xml_path(os.path.abspath(scene_xml_path))
+        data = mujoco.MjData(model)
+        mujoco.mj_forward(model, data)
+    else:
+        env = Env(os.path.abspath(scene_xml_path))
+        env.reset()
+        model, data = env.model, env.data
 
     # build mocap targets from model
     mocap_name_to_idx = _build_mocap_index_map(model)
@@ -113,7 +118,8 @@ def retarget(
     targets.sort()
     if not targets:
         print("[warn] no mocap bodies with prefix 'mocap_' found.")
-        env.close()
+        if "iCub" not in scene_xml_path:
+            env.close()
         return
 
     # data
@@ -195,8 +201,8 @@ def retarget(
     tracked_df.to_csv(out_path, index=False)
     print(f"[OK] wrote tracked BODY_25 keypoints → {out_path}")
 
-
-    env.close()
+    if "iCub" not in scene_xml_path:
+        env.close()
 
 
 if __name__ == "__main__":

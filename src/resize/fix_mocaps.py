@@ -69,9 +69,14 @@ def bake_mocaps_from_env(
     Returns: number of mocap bodies written (created or updated).
     """
     # --- 1) read live world poses from env ---
-    env = MIMoGrowthEnv(os.path.abspath(scene_xml_path))
-    env.reset()                 # ensure mj_forward has run
-    model, data = env.model, env.data
+    if "iCub" in scene_xml_path:
+        model = mujoco.MjModel.from_xml_path(os.path.abspath(scene_xml_path))
+        data = mujoco.MjData(model)
+        mujoco.mj_forward(model, data)
+    else:
+        env = MIMoGrowthEnv(os.path.abspath(scene_xml_path))
+        env.reset()                 # ensure mj_forward has run
+        model, data = env.model, env.data
 
     # Map body name -> id
     body_name_to_bid = {
@@ -89,7 +94,8 @@ def bake_mocaps_from_env(
         q = _quat_from_xmat9(data.xmat[bid])
         proxy_world[suffix] = (p, q)
 
-    env.close()
+    if "iCub" not in scene_xml_path:
+        env.close()
 
     if not proxy_world:
         print("[bake] No proxy bodies found; nothing to do.")

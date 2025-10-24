@@ -59,11 +59,38 @@ if get_bool(cfg.get("compute_sizes")):
         f'--output_scene "{data_dir}/scenes/resized.xml"')
 
 if get_bool(cfg.get("add_mocaps")):
+
+    # Adjust the input scene for the iCub since no 'resized.xml' will
+    # be created for it.
+    if "iCub" in config_path:
+        inp = "libs/iCub/neuromorphic_body_schema/models/iCub_v2_full_body.xml"
+    else:
+        inp = "{data_dir}/scenes/resized.xml"
+
     run(f'python -m src.resize.add_mocaps '
-        f'--input "{data_dir}/scenes/resized.xml" '
+        f'--input "{inp}" '
         f'--output "{data_dir}/scenes/mocaps.xml" '
         f'--data "{data_dir}/preprocessed/body25_standard.csv" '
         f'--ignore_kps "{ignore_kps}"')
+
+    # Adjust the 'meshdir' path in the generated iCub XML so that
+    # meshes can be correctly loaded.
+    if "iCub" in config_path:
+
+        import xml.etree.ElementTree as ET
+
+        mocap_xml = f"{data_dir}/scenes/mocaps.xml"
+
+        tree = ET.parse(mocap_xml)
+        root = tree.getroot()
+
+        compiler = root.find(".//compiler")
+        compiler.set(
+            "meshdir",
+            "../../../libs/iCub/neuromorphic_body_schema/meshes/iCub/"
+        )
+
+        tree.write(mocap_xml)
 
     run(f'python -m src.resize.fix_mocaps '
         f'--input "{data_dir}/scenes/mocaps.xml" '
