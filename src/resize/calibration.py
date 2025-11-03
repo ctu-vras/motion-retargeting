@@ -205,10 +205,11 @@ if __name__ == "__main__":
     ap.add_argument("--samples", type=int, default=5, help="Age for base MIMo")
     ap.add_argument("--range", type=float, default=2., help="Range of ratios to sample")
     ap.add_argument("--output", type=str, default="assets/calibration/calibration.json")
+    ap.add_argument("--scene", type=str, default="assets/scenes/v1/calibration.xml")
     args = ap.parse_args()
 
     fit_distance_to_geom_size(
-        scene_xml_path=f"assets/scenes/{args.version}/calibration.xml",  
+        scene_xml_path=args.scene,
         base_age=args.age,
         targets=TARGETS,
         size_range=(1/args.range, args.range),      # relative to default MIMo of that age

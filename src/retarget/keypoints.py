@@ -156,12 +156,19 @@ def retarget(
                 if q is not None:
                     data.mocap_quat[midx] = q
 
+        qpos = data.qpos.copy()
         if row_idx == 0:
             for _ in range(max(1, int(steps_init))):
                 mujoco.mj_step(model, data)
+                if not np.any(np.abs(data.qpos - qpos) > 0.01):
+                    break
         else:
             for _ in range(max(1, int(steps_per_frame))):
                 mujoco.mj_step(model, data)
+                if not np.any(np.abs(data.qpos - qpos) > 0.01):
+                    break
+        qpos = data.qpos.copy()
+                
         
         # Record BODY_25 site positions for this frame (post-step)
         row_out = {}
@@ -207,8 +214,8 @@ if __name__ == "__main__":
     ap.add_argument("--output", help="Path to output video.")
     ap.add_argument("--ignore_kps", nargs="*", help="Names of keypoints to ignore.")
     ap.add_argument("--fps", type=float, default=30.0, help="Frames per second")
-    ap.add_argument("--steps_per_frame", type=int, default=1, help="How many physics steps per frame.")
-    ap.add_argument("--steps_init", type=int, default=10, help="How many physics steps at .")
+    ap.add_argument("--steps_per_frame", type=int, default=10, help="How many physics steps per frame.")
+    ap.add_argument("--steps_init", type=int, default=100, help="How many physics steps at .")
     args = ap.parse_args()
 
     retarget(

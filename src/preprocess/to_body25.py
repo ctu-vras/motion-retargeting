@@ -22,8 +22,10 @@ from typing import Dict, List, Optional
 import numpy as np
 import pandas as pd
 import yaml
+import os
+import json
 
-from ..utils import BODY_25
+from ..utils import BODY_25, BODY_25_PAIRS
 
 def _get_series(df: pd.DataFrame, name: Optional[str], T: int) -> np.ndarray:
     """Return a float array from df[name]; NaNs if name missing/None."""
@@ -34,8 +36,43 @@ def _get_series(df: pd.DataFrame, name: Optional[str], T: int) -> np.ndarray:
     # Coerce to float; non-numeric will become NaN
     return pd.to_numeric(df[name], errors="coerce").to_numpy(dtype=float)
 
-import numpy as np
-import pandas as pd
+# Helper: rotation matrix that rotates vector a onto b
+def _rot_align(a: np.ndarray, b: np.ndarray, eps=1e-12) -> np.ndarray:
+    """
+    Returns a 3x3 rotation matrix R such that R @ a ≈ b.
+    If a or b is near-zero, returns identity.
+    """
+    an = np.linalg.norm(a)
+    bn = np.linalg.norm(b)
+    if an < eps or bn < eps:
+        return np.eye(3)
+    a = a / an
+    b = b / bn
+    v = np.cross(a, b)
+    c = float(np.clip(np.dot(a, b), -1.0, 1.0))
+    s = np.linalg.norm(v)
+
+    if s < eps:
+        # a and b are parallel or anti-parallel
+        if c > 0.0:
+            return np.eye(3)
+        # 180° rotation around any axis orthogonal to a
+        # Find an orthogonal vector
+        ortho = np.array([1.0, 0.0, 0.0])
+        if abs(a[0]) > 0.9:
+            ortho = np.array([0.0, 1.0, 0.0])
+        axis = np.cross(a, ortho)
+        axis /= (np.linalg.norm(axis) + eps)
+        K = np.array([[0, -axis[2], axis[1]],
+                        [axis[2], 0, -axis[0]],
+                        [-axis[1], axis[0], 0]], dtype=float)
+        return -np.eye(3) + 2 * np.outer(axis, axis)
+    # Rodrigues’ formula
+    K = np.array([[0, -v[2], v[1]],
+                    [v[2], 0, -v[0]],
+                    [-v[1], v[0], 0]], dtype=float)
+    R = np.eye(3) + K + K @ K * ((1 - c) / (s**2 + eps))
+    return R
 
 def _canonicalize(df: pd.DataFrame,
                   hip_mid_target: np.ndarray = np.array([0.0, -1.0, 0.0]),
@@ -67,44 +104,6 @@ def _canonicalize(df: pd.DataFrame,
                 "MidHip_x", "MidHip_y", "MidHip_z"]
     if not all(col in out.columns for col in ref_cols):
         return out
-
-    # Helper: rotation matrix that rotates vector a onto b
-    def _rot_align(a: np.ndarray, b: np.ndarray) -> np.ndarray:
-        """
-        Returns a 3x3 rotation matrix R such that R @ a ≈ b.
-        If a or b is near-zero, returns identity.
-        """
-        an = np.linalg.norm(a)
-        bn = np.linalg.norm(b)
-        if an < eps or bn < eps:
-            return np.eye(3)
-        a = a / an
-        b = b / bn
-        v = np.cross(a, b)
-        c = float(np.clip(np.dot(a, b), -1.0, 1.0))
-        s = np.linalg.norm(v)
-
-        if s < eps:
-            # a and b are parallel or anti-parallel
-            if c > 0.0:
-                return np.eye(3)
-            # 180° rotation around any axis orthogonal to a
-            # Find an orthogonal vector
-            ortho = np.array([1.0, 0.0, 0.0])
-            if abs(a[0]) > 0.9:
-                ortho = np.array([0.0, 1.0, 0.0])
-            axis = np.cross(a, ortho)
-            axis /= (np.linalg.norm(axis) + eps)
-            K = np.array([[0, -axis[2], axis[1]],
-                          [axis[2], 0, -axis[0]],
-                          [-axis[1], axis[0], 0]], dtype=float)
-            return -np.eye(3) + 2 * np.outer(axis, axis)
-        # Rodrigues’ formula
-        K = np.array([[0, -v[2], v[1]],
-                      [v[2], 0, -v[0]],
-                      [-v[1], v[0], 0]], dtype=float)
-        R = np.eye(3) + K + K @ K * ((1 - c) / (s**2 + eps))
-        return R
 
     target = hip_mid_target - shoulder_mid_target
 
@@ -162,6 +161,7 @@ def _canonicalize(df: pd.DataFrame,
 def _standardize(df: pd.DataFrame,
                kp_a: str = "MidHip",
                kp_b: str = "Neck",
+               start_rot_target: np.ndarray = np.array([0.0, 1.0, 0.0]),
                eps: float = 1e-12) -> pd.DataFrame:
     """
     Standardize coordinates so that, for each frame (row) the distance between
@@ -222,6 +222,10 @@ def _standardize(df: pd.DataFrame,
         # Uniform scale so ||v|| = 1
         scale = median_dist / orig_dist
 
+        # Rotation only from the first frame
+        if idx == 0:
+            R = _rot_align(orig_vec, start_rot_target)
+
         # Apply transform to every kp present in this row
         for kp in kp_names:
             x_col, y_col, z_col = f"{kp}_x", f"{kp}_y", f"{kp}_z"
@@ -233,13 +237,60 @@ def _standardize(df: pd.DataFrame,
                 continue
             p = np.array([x, y, z], dtype=float)
             p = center + (p - center) * scale
+            p = R @ p
             out.at[idx, x_col] = p[0]
             out.at[idx, y_col] = p[1]
             out.at[idx, z_col] = p[2]
 
     return out
 
-def convert_to_body_25(input_name: str, config_yaml: str, output_name: str) -> None:
+def _median_bone_lengths(df: pd.DataFrame, pairs: list[tuple[str, str]]) -> dict:
+    """
+    Compute median distances for each (A,B) pair across all frames, NaN-robust.
+    Only uses rows where all needed columns are finite. If no valid rows, stores NaN.
+    """
+    med = {}
+    for a, b in pairs:
+        cols_a = [f"{a}_x", f"{a}_y", f"{a}_z"]
+        cols_b = [f"{b}_x", f"{b}_y", f"{b}_z"]
+        if not all(c in df.columns for c in (cols_a + cols_b)):
+            med[f"{a}-{b}"] = float("nan")
+            continue
+
+        A = df[cols_a].to_numpy(float, copy=False)
+        B = df[cols_b].to_numpy(float, copy=False)
+
+        finite_rows = np.isfinite(A).all(axis=1) & np.isfinite(B).all(axis=1)
+        if not finite_rows.any():
+            med[f"{a}-{b}"] = float("nan")   # no valid samples; no warning
+            continue
+
+        d = np.linalg.norm(A[finite_rows] - B[finite_rows], axis=1)
+        if d.size == 0:
+            med[f"{a}-{b}"] = float("nan")
+        else:
+            med[f"{a}-{b}"] = float(np.median(d))
+    return med
+
+def _save_skeleton_json(df: pd.DataFrame, out_path: str, pairs: list[tuple[str, str]], units: str = "meters"):
+    bones = _median_bone_lengths(df, pairs)
+    payload = {
+        "meta": {
+            "units": units,
+            "num_frames": int(len(df)),
+            "columns_version": "BODY_25_xyz",
+            "missing_pairs": [k for k, v in bones.items() if not np.isfinite(v)],
+        },
+        "median_bone_lengths": bones,
+    }
+    os.makedirs(os.path.dirname(out_path) or ".", exist_ok=True)
+    with open(out_path, "w", encoding="utf-8") as f:
+        json.dump(payload, f, indent=2)
+
+def convert_to_body_25(input_name: str, config_yaml: str, output_name: str,
+                       start_frame: Optional[int] = None, end_frame: Optional[int] = None,
+                       skeleton_dir: Optional[str] = None) -> None:
+
     
     # Load config
     with open(config_yaml, "r") as f:
@@ -251,6 +302,12 @@ def convert_to_body_25(input_name: str, config_yaml: str, output_name: str) -> N
     except FileNotFoundError:
         print(f"Could not find input CSV: {input_name}")
         return
+
+    if start_frame is not None or end_frame is not None:
+        start = start_frame or 0
+        end = end_frame or len(df)
+        df = df.iloc[start:end].reset_index(drop=True)
+
     T = len(df)
 
     # --- Handle ignores (columns/rows) ---
@@ -333,15 +390,27 @@ def convert_to_body_25(input_name: str, config_yaml: str, output_name: str) -> N
     out_df.to_csv(f'{output_name}', index=False)
     print(f"Saved BODY_25 file → {output_name}")
 
+    if skeleton_dir:
+        base = os.path.splitext(os.path.basename(output_name))[0]
+        _save_skeleton_json(out_df, os.path.join(skeleton_dir, f"original.json"), BODY_25_PAIRS)
+
     # --- Canonicalize ---  # MidHip at [0,-1,0] and Neck at [0,0,0]
     canonical_df = _canonicalize(out_df)
     canonical_df.to_csv(f'{output_name[:-4]}_canonical.csv', index=False)
     print(f"Saved canonical BODY_25 file → {output_name[:-4]}_canonical.csv")
 
+    if skeleton_dir:
+        base = os.path.splitext(os.path.basename(output_name))[0]
+        _save_skeleton_json(canonical_df, os.path.join(skeleton_dir, f"canonical.json"), BODY_25_PAIRS)
+
     # --- Standardize ---   # All frames with equal distance between MidHip and Neck
     standard_df = _standardize(out_df)
     standard_df.to_csv(f'{output_name[:-4]}_standard.csv', index=False)
     print(f"Saved standard BODY_25 file → {output_name[:-4]}_standard.csv")
+
+    if skeleton_dir:
+        base = os.path.splitext(os.path.basename(output_name))[0]
+        _save_skeleton_json(standard_df, os.path.join(skeleton_dir, f"standard.json"), BODY_25_PAIRS)
 
 
 def main():
@@ -349,8 +418,17 @@ def main():
     ap.add_argument("--input", required=True, help="Path to input CSV") 
     ap.add_argument("--config", required=True, help="Path to YAML config")
     ap.add_argument("--output", required=True, help="Path to output BODY_25 CSV")
+    ap.add_argument("--skeleton-dir", required=False, default=None,
+                help="If set, write skeleton JSONs with median bone lengths here.")
+    ap.add_argument("--start-frame", type=int, default=None,
+                help="First frame (inclusive) to use from input CSV")
+    ap.add_argument("--end-frame", type=int, default=None,
+                help="Last frame (exclusive) to use from input CSV")
     args = ap.parse_args()
-    convert_to_body_25(args.input, args.config, args.output)
+    convert_to_body_25(args.input, args.config, args.output,
+                       skeleton_dir=args.skeleton_dir,
+                       start_frame=args.start_frame,
+                       end_frame=args.end_frame)
 
 
 if __name__ == "__main__":

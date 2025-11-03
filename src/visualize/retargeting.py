@@ -4,7 +4,6 @@ import pandas as pd
 import matplotlib.pyplot as plt
 from matplotlib.animation import FuncAnimation, PillowWriter, FFMpegWriter
 
-# IMPORTANT: you said these live in your codebase
 from src.utils import BODY_25, BODY_25_PAIRS  # BODY_25 can be list or dict
 
 def _kp_names_from_BODY25():

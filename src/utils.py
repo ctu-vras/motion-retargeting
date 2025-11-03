@@ -25,6 +25,45 @@ BODY_25_PAIRS: List[Tuple[str,str]] = [
     ("RAnkle","RHeel"), ("RAnkle","RBigToe"), ("RAnkle","RSmallToe")
 ]
 
+MIMO_GEOMS_TO_TOUCH_REGIONS: Dict[str, str] = {
+    'lb' : 'LowerTorso',
+    'geom:left_upper_leg1' : 'LeftLeg',
+    'geom:left_lower_leg1' : 'LeftLeg',
+    'geom:left_lower_leg2' : 'LeftLeg',
+    'geom:left_foot1' : 'LeftLeg',
+    'geom:left_foot2' : 'LeftLeg',
+    'geom:left_foot3' : 'LeftLeg',
+    'geom:left_toes1' : 'LeftLeg',
+    'geom:left_toes2' : 'LeftLeg',
+    'geom:right_upper_leg1' : 'RightLeg',
+    'geom:right_lower_leg1' : 'RightLeg',
+    'geom:right_lower_leg2' : 'RightLeg',
+    'geom:right_foot1' : 'RightLeg',
+    'geom:right_foot2' : 'RightLeg',
+    'geom:right_foot3' : 'RightLeg',
+    'geom:right_toes1' : 'RightLeg',
+    'geom:right_toes2' : 'RightLeg',
+    'cb' : 'LowerTorso',
+    'ub1' : 'UpperTorso',
+    'ub2' : 'UpperTorso',
+    'neck' : 'Head',
+    'head' : 'Head',
+    'geom:right_eye1' : 'Head',
+    'geom:left_eye1' : 'Head',
+    'ub3' : 'UpperTorso',
+    'left_uarm1' : 'LeftArm',
+    'left_larm' : 'LeftArm',
+    'geom:left_hand1' : 'LeftArm',
+    'geom:left_hand2' : 'LeftArm',
+    'geom:left_fingers1' : 'LeftArm',
+    'geom:left_fingers2' : 'LeftArm',
+    'right_uarm1' : 'RightArm',
+    'right_larm' : 'RightArm',
+    'geom:right_hand1' : 'RightArm',
+    'geom:right_hand2' : 'RightArm',
+    'geom:right_fingers1' : 'RightArm',
+    'geom:right_fingers2' : 'RightArm',
+}
 
 # ---------- IO helpers ----------
 

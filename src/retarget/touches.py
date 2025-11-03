@@ -10,6 +10,7 @@ import imageio.v2 as imageio  # for GIF/MP4 writing
 
 from src.envs.retarget import MIMoRetargetEnv as Env
 from libs.MIMo.mimoEnv import utils as env_utils
+from src.utils import MIMO_GEOMS_TO_TOUCH_REGIONS
 
 # ---------- helpers (same naming as before) ----------
 
@@ -149,13 +150,16 @@ def retarget(
 
     # TODO remove! Detect self-touches with hands
     right_hand_geoms = env_utils.get_geoms_for_body(model, env_utils.get_body_id(model, body_name="right_hand"))
+    right_hand_geoms = np.array(right_hand_geoms)
     left_hand_geoms = env_utils.get_geoms_for_body(model, env_utils.get_body_id(model, body_name="left_hand"))
+    left_hand_geoms = np.array(left_hand_geoms)
     mimo_bodies = env_utils.get_child_bodies(model, env_utils.get_body_id(model, body_name="hip"))
     mimo_geoms = np.concatenate([np.array(env_utils.get_geoms_for_body(model, body_id)) for body_id in mimo_bodies])
     mimo_geoms = mimo_geoms.astype(int)
-    _self_touch_right_hand = np.zeros((len(df),len(mimo_geoms)))
-    _self_touch_left_hand = np.zeros((len(df),len(mimo_geoms)))
-    
+    _self_touch_right_hand = np.zeros((len(df),7))
+    _self_touch_left_hand = np.zeros((len(df),7))
+    touch_regions = np.array(['LeftLeg', 'RightLeg', 'LeftArm', 'RightArm', 'LowerTorso', 'UpperTorso', 'Head'])
+
     for row_idx, row in tqdm(df.iterrows()):
         for short, midx in targets:
             p = _row_xyz(row, short)
@@ -182,24 +186,38 @@ def retarget(
                 # Check if other geom is in mimo's body and is new contact
                 if (other_geom in mimo_geoms) and (other_geom not in _self_touch_right_hand):
                     # Add to list of contacts
-                    _self_touch_right_hand[row_idx,other_geom] = 1
+                    other_geom_name = mujoco.mj_id2name(model, mujoco.mjtObj.mjOBJ_GEOM, other_geom)
+                    touched_region = MIMO_GEOMS_TO_TOUCH_REGIONS[other_geom_name]
+                    _self_touch_right_hand[row_idx,np.where(touched_region==touch_regions)[0][0]] = 1
             elif contacts.geom2[idx] in right_hand_geoms:
                 other_geom = contacts.geom1[idx]
                 if (other_geom in mimo_geoms) and (other_geom not in _self_touch_right_hand):
-                    _self_touch_right_hand[row_idx,other_geom] = 1
+                    other_geom_name = mujoco.mj_id2name(model, mujoco.mjtObj.mjOBJ_GEOM, other_geom)
+                    touched_region = MIMO_GEOMS_TO_TOUCH_REGIONS[other_geom_name]
+                    _self_touch_right_hand[row_idx,np.where(touched_region==touch_regions)[0][0]] = 1
             elif contacts.geom1[idx] in left_hand_geoms:
                 other_geom = contacts.geom2[idx]
                 if (other_geom in mimo_geoms) and (other_geom not in _self_touch_left_hand):
-                    _self_touch_left_hand[row_idx,other_geom] = 1
+                    other_geom_name = mujoco.mj_id2name(model, mujoco.mjtObj.mjOBJ_GEOM, other_geom)
+                    touched_region = MIMO_GEOMS_TO_TOUCH_REGIONS[other_geom_name]
+                    _self_touch_left_hand[row_idx,np.where(touched_region==touch_regions)[0][0]] = 1
             elif contacts.geom2[idx] in left_hand_geoms:
                 other_geom = contacts.geom1[idx]
                 if (other_geom in mimo_geoms) and (other_geom not in _self_touch_left_hand):
-                    _self_touch_left_hand[row_idx,other_geom] = 1
+                    other_geom_name = mujoco.mj_id2name(model, mujoco.mjtObj.mjOBJ_GEOM, other_geom)
+                    touched_region = MIMO_GEOMS_TO_TOUCH_REGIONS[other_geom_name]
+                    
+                    #TODO remove
+                    print(other_geom)
+                    print(other_geom_name)
+                    print(touched_region)
+                    print(np.where(touched_region==touch_regions))
+                    
+                    _self_touch_left_hand[row_idx,np.where(touched_region==touch_regions)[0][0]] = 1
+
         
-    left_touches_df = pd.DataFrame(_self_touch_left_hand)
-    right_touches_df = pd.DataFrame(_self_touch_right_hand)
-    left_touches_df.columns = right_touches_df.columns = mimo_geoms
-    left_touches_df.index = right_touches_df.index = df.index
+    left_touches_df = pd.DataFrame(_self_touch_left_hand, columns=touch_regions, index=df.index)
+    right_touches_df = pd.DataFrame(_self_touch_right_hand, columns=touch_regions, index=df.index)
     os.makedirs(os.path.dirname(out_path) or ".", exist_ok=True)
     left_touches_df.to_csv(out_path.replace(".csv","_left.csv"), index=False)
     right_touches_df.to_csv(out_path.replace(".csv","_right.csv"), index=False)
