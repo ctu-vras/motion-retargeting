@@ -25,6 +25,34 @@ BODY_25_PAIRS: List[Tuple[str,str]] = [
     ("RAnkle","RHeel"), ("RAnkle","RBigToe"), ("RAnkle","RSmallToe")
 ]
 
+# --- Define BODY_25 skeleton ---
+BODY_25_SKELETON: List[Tuple[Tuple[str,str],str]] = [
+    (("LEar","LEye"), None),
+    (("LEye","Nose"), "Nose"),
+    (("REar","REye"), None),
+    (("REye","Nose"), "Nose"),
+    (("Nose","Neck"), "Neck"),
+    (("LShoulder","Neck"), "Neck"),
+    (("RShoulder","Neck"), "Neck"),
+    (("Neck","MidHip"), None),
+    (("LShoulder","LElbow"), "LShoulder"),
+    (("LElbow","LWrist"), "LElbow"),
+    (("RShoulder","RElbow"), "RShoulder"),
+    (("RElbow","RWrist"), "RElbow"),
+    (("LHip","MidHip"), "MidHip"),
+    (("RHip","MidHip"), "MidHip"),
+    (("LHip","LKnee"), "LHip"),
+    (("LKnee","LAnkle"), "LKnee"),
+    (("RHip","RKnee"), "RHip"),
+    (("RKnee","RAnkle"), "RKnee"),
+    (("LAnkle","LHeel"), "LAnkle"),
+    (("LAnkle","LBigToe"), "LAnkle"),
+    (("LAnkle","LSmallToe"), "LAnkle"),
+    (("RAnkle","RHeel"), "Rankle"),
+    (("RAnkle","RBigToe"), "Rankle"),
+    (("RAnkle","RSmallToe"), "Rankle"),
+]
+
 MIMO_GEOMS_TO_TOUCH_REGIONS: Dict[str, str] = {
     'lb' : 'LowerTorso',
     'geom:left_upper_leg1' : 'LeftLeg',

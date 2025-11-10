@@ -25,7 +25,7 @@ import yaml
 import os
 import json
 
-from ..utils import BODY_25, BODY_25_PAIRS
+from ..utils import BODY_25, BODY_25_PAIRS, BODY_25_SKELETON
 
 def _get_series(df: pd.DataFrame, name: Optional[str], T: int) -> np.ndarray:
     """Return a float array from df[name]; NaNs if name missing/None."""
@@ -158,89 +158,150 @@ def _canonicalize(df: pd.DataFrame,
 
     return out
 
+    
 def _standardize(df: pd.DataFrame,
-               kp_a: str = "MidHip",
-               kp_b: str = "Neck",
-               start_rot_target: np.ndarray = np.array([0.0, 1.0, 0.0]),
-               eps: float = 1e-12) -> pd.DataFrame:
+                 eps: float = 1e-12) -> pd.DataFrame:
     """
-    Standardize coordinates so that, for each frame (row) the distance between
-    kp_a and kp_b is equal to the median distance between them.
+    Standardize skeleton segment lengths based on BODY_25_SKELETON.
 
-    Assumptions:
-      - DataFrame has columns named like '<kp>_x', '<kp>_y', '<kp>_z' for a set of keypoints.
-      - 'time' column (if present) is preserved and not transformed.
+    For each segment ((kp1, kp2), anchor_name) in BODY_25_SKELETON:
+      - Compute the median distance between kp1 and kp2 over the *original* data.
+      - For each frame:
+          * Use directions from the original data for that frame.
+          * Place keypoints in a NEW dataframe so that:
+              - The distance between kp1 and kp2 equals the median distance.
+              - The orientation of the segment (from anchor) matches the original.
+              - Anchors are taken from the standardized positions if they have
+                already been updated by a previous segment in the list; otherwise
+                fall back to their original coordinates.
 
-    Returns:
-      A NEW DataFrame with transformed coordinates; original is not modified.
+    If anchor_name is:
+      - a keypoint name: that keypoint is treated as the anchor, and the other
+        endpoint is moved along the original direction to match the median length.
+      - None: the anchor is the midpoint between kp1 and kp2 (from original
+        positions), and BOTH endpoints are placed symmetrically around it with
+        half the median length, preserving the original direction.
+
+    Notes:
+      - Operates only on columns "<kp>_x", "<kp>_y", "<kp>_z".
+      - Does NOT touch non-coordinate columns (e.g. 'time').
+      - Frames with missing data for a segment are skipped for that segment.
     """
 
-    # Make a copy to avoid mutating caller data
+    # Work on a copy; original df is used as immutable reference.
     out = df.copy()
+    orig = df  # just a clearer alias
 
-    # Collect all keypoint base names from the *_x columns
-    kp_names = sorted({c[:-2] for c in out.columns if c.endswith("_x")})
+    # Helper to check kp columns
+    def _has_kp(kp: str) -> bool:
+        return all(f"{kp}_{ax}" in orig.columns for ax in ("x", "y", "z"))
 
+    # ---- 1) Precompute median lengths per segment from ORIGINAL data ----
+    median_len = {}  # ((kp1, kp2)) -> float
 
-    # Compute distance between kp_a and kp_b in every frame
-    if not all(f"{k}_{ax}" in out.columns for k in [kp_a, kp_b] for ax in ["x","y","z"]):
-        raise ValueError(f"Missing coordinates for {kp_a} or {kp_b}")
-
-    diff = out[[f"{kp_a}_x", f"{kp_a}_y", f"{kp_a}_z"]].values - \
-           out[[f"{kp_b}_x", f"{kp_b}_y", f"{kp_b}_z"]].values
-    dists = np.linalg.norm(diff, axis=1)
-
-    # Compute median distance
-    median_dist = np.nanmedian(dists)
-    if not np.isfinite(median_dist) or median_dist < eps:
-        raise ValueError(f"Invalid median distance ({median_dist}) between {kp_a} and {kp_b}")
-
-    # Iterate frames (rows)
-    for idx in range(len(out)):
-        sx = out.at[idx, f"{kp_a}_x"]
-        sy = out.at[idx, f"{kp_a}_y"]
-        sz = out.at[idx, f"{kp_a}_z"]
-        hx = out.at[idx, f"{kp_b}_x"]
-        hy = out.at[idx, f"{kp_b}_y"]
-        hz = out.at[idx, f"{kp_b}_z"]
-
-        # If refs are missing, skip this frame
-        if not np.isfinite([sx, sy, sz, hx, hy, hz]).all():
+    for (kp1, kp2), _anchor in BODY_25_SKELETON:
+        if not (_has_kp(kp1) and _has_kp(kp2)):
             continue
 
-        # Extract distance from original vector
-        kp_a_orig = np.array([sx, sy, sz], dtype=float)
-        kp_b_orig = np.array([hx, hy, hz], dtype=float)
-        orig_vec = kp_b_orig - kp_a_orig
-        orig_dist = float(np.linalg.norm(orig_vec))
-        center = (kp_a_orig + kp_b_orig) / 2
-        
-        if orig_dist < eps:
-            # Degenerate frame; nothing to do
+        p1 = orig[[f"{kp1}_x", f"{kp1}_y", f"{kp1}_z"]].to_numpy(dtype=float)
+        p2 = orig[[f"{kp2}_x", f"{kp2}_y", f"{kp2}_z"]].to_numpy(dtype=float)
+
+        d = np.linalg.norm(p2 - p1, axis=1)
+        d = d[np.isfinite(d)]
+        if d.size == 0:
             continue
 
-        # Uniform scale so ||v|| = 1
-        scale = median_dist / orig_dist
+        m = float(np.nanmedian(d))
+        if np.isfinite(m) and m > eps:
+            median_len[(kp1, kp2)] = m
 
-        # Rotation only from the first frame
-        if idx == 0:
-            R = _rot_align(orig_vec, start_rot_target)
+    # ---- 2) Apply standardization frame-by-frame, in skeleton order ----
+    T = len(orig)
 
-        # Apply transform to every kp present in this row
-        for kp in kp_names:
-            x_col, y_col, z_col = f"{kp}_x", f"{kp}_y", f"{kp}_z"
-            if x_col not in out.columns or y_col not in out.columns or z_col not in out.columns:
+    for t in range(T):
+        # For each segment, adjust endpoints in 'out' based on:
+        # - original positions at frame t for direction
+        # - standardized anchor position from 'out' if available
+        for (kp1, kp2), anchor_name in BODY_25_SKELETON:
+            key = (kp1, kp2)
+            if key not in median_len:
                 continue
-            x, y, z = out.at[idx, x_col], out.at[idx, y_col], out.at[idx, z_col]
-            if not np.isfinite([x, y, z]).all():
-                # Leave missing points unchanged
+            L = median_len[key]
+
+            # Skip if missing original data for this frame
+            if not (_has_kp(kp1) and _has_kp(kp2)):
                 continue
-            p = np.array([x, y, z], dtype=float)
-            p = center + (p - center) * scale
-            p = R @ p
-            out.at[idx, x_col] = p[0]
-            out.at[idx, y_col] = p[1]
-            out.at[idx, z_col] = p[2]
+
+            p1o = orig.loc[t, [f"{kp1}_x", f"{kp1}_y", f"{kp1}_z"]].to_numpy(dtype=float)
+            p2o = orig.loc[t, [f"{kp2}_x", f"{kp2}_y", f"{kp2}_z"]].to_numpy(dtype=float)
+            if not (np.isfinite(p1o).all() and np.isfinite(p2o).all()):
+                continue
+
+            # Decide anchor behavior
+            if anchor_name is None:
+                # Anchor at original midpoint, move BOTH endpoints
+                v = p2o - p1o
+                norm = np.linalg.norm(v)
+                if norm < eps:
+                    continue
+                u = v / norm
+                center = 0.5 * (p1o + p2o)
+                half = 0.5 * L
+
+                p1n = center - u * half
+                p2n = center + u * half
+
+                # Write standardized positions into 'out'
+                out.at[t, f"{kp1}_x"] = p1n[0]
+                out.at[t, f"{kp1}_y"] = p1n[1]
+                out.at[t, f"{kp1}_z"] = p1n[2]
+
+                out.at[t, f"{kp2}_x"] = p2n[0]
+                out.at[t, f"{kp2}_y"] = p2n[1]
+                out.at[t, f"{kp2}_z"] = p2n[2]
+
+            else:
+                # One endpoint is anchored at 'anchor_name'; the other is moved
+                if not _has_kp(anchor_name):
+                    continue
+
+                # Original anchor + moving endpoint for direction
+                pa_o = orig.loc[t, [f"{anchor_name}_x", f"{anchor_name}_y", f"{anchor_name}_z"]].to_numpy(dtype=float)
+
+                # Standardized anchor position (if already updated), else original
+                pa_n = out.loc[t, [f"{anchor_name}_x", f"{anchor_name}_y", f"{anchor_name}_z"]].to_numpy(dtype=float)
+                if not np.isfinite(pa_n).all():
+                    pa_n = pa_o
+
+                # Determine which keypoint is the moving endpoint
+                if anchor_name == kp1:
+                    # anchor = kp1, move kp2
+                    pm_o = p2o
+                    move_kp = kp2
+                elif anchor_name == kp2:
+                    # anchor = kp2, move kp1
+                    pm_o = p1o
+                    move_kp = kp1
+                else:
+                    # anchor is a third point; move BOTH endpoints relative to it?
+                    # To keep semantics simple: we treat vector from anchor to each endpoint
+                    # independently and normalize each to maintain their original directions
+                    # scaled to match pairwise length only if possible.
+                    # But given your skeleton, anchor is always one of kp1/kp2.
+                    continue
+
+                v = pm_o - pa_o
+                norm = np.linalg.norm(v)
+                if norm < eps:
+                    continue
+                u = v / norm
+
+                pm_n = pa_n + u * L
+
+                # Write standardized moving endpoint
+                out.at[t, f"{move_kp}_x"] = pm_n[0]
+                out.at[t, f"{move_kp}_y"] = pm_n[1]
+                out.at[t, f"{move_kp}_z"] = pm_n[2]
 
     return out
 
@@ -303,11 +364,16 @@ def convert_to_body_25(input_name: str, config_yaml: str, output_name: str,
         print(f"Could not find input CSV: {input_name}")
         return
 
-    if start_frame is not None or end_frame is not None:
-        start = start_frame or 0
-        end = end_frame or len(df)
-        df = df.iloc[start:end].reset_index(drop=True)
-
+    if start_frame is not None:
+        start = start_frame
+    else:
+        start = 0
+    if end_frame is not None and end_frame > start:
+        end = end_frame
+    else:
+        end = len(df)
+    
+    df = df.iloc[start:end].reset_index(drop=True)
     T = len(df)
 
     # --- Handle ignores (columns/rows) ---

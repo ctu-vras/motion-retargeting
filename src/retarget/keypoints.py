@@ -145,6 +145,7 @@ def retarget(
 
     # Prepare collection
     tracked_rows = []   # list of dicts → DataFrame at the end
+    tracked_qpos = np.zeros((len(df),len(data.qpos)))
 
     for row_idx, row in tqdm(df.iterrows()):
         for short, midx in targets:
@@ -188,6 +189,7 @@ def retarget(
             row_out[colx] = float(pos[0]); row_out[coly] = float(pos[1]); row_out[colz] = float(pos[2])
 
         tracked_rows.append(row_out)
+        tracked_qpos[row_idx] = data.qpos.copy()
 
     # Save tracked keypoints in the same format as the input data
     tracked_df = pd.DataFrame(tracked_rows)
@@ -198,10 +200,12 @@ def retarget(
     remaining    = [c for c in tracked_df.columns if c not in ordered_cols]
     tracked_df = tracked_df[ordered_cols + remaining]
 
-    os.makedirs(os.path.dirname(out_path) or ".", exist_ok=True)
-    tracked_df.to_csv(out_path, index=False)
-    print(f"[OK] wrote tracked BODY_25 keypoints → {out_path}")
+    os.makedirs(os.path.dirname(f"{out_path}/keypoints.csv"), exist_ok=True) 
+    tracked_df.to_csv(f"{out_path}/keypoints.csv", index=False)
+    print(f"[OK] wrote tracked BODY_25 keypoints → {out_path}/keypoints.csv")
 
+    np.savetxt(f"{out_path}/qpos.csv", tracked_qpos, delimiter=',')
+    print(f"[OK] stored tracked qpos → {out_path}/qpos.csv")
 
     env.close()
 
@@ -211,7 +215,7 @@ if __name__ == "__main__":
     ap = argparse.ArgumentParser(description="Drive motion from CSV.")
     ap.add_argument("--scene", required=True, help="Path to base MJCF scene (XML).")
     ap.add_argument("--data", required=True, help="Path to CSV with motion data.")
-    ap.add_argument("--output", help="Path to output video.")
+    ap.add_argument("--output", required=True, help="Path to store csvs")
     ap.add_argument("--ignore_kps", nargs="*", help="Names of keypoints to ignore.")
     ap.add_argument("--fps", type=float, default=30.0, help="Frames per second")
     ap.add_argument("--steps_per_frame", type=int, default=10, help="How many physics steps per frame.")

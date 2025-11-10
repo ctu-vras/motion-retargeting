@@ -44,9 +44,11 @@
         <camera name="side2" pos="0 2 .5" euler="90 180 0" mode="fixed"/>
         <camera name="closeup" pos="0.25 -0.25 1" mode="targetbody" target="mimo_location"/>
 
+        <!-- 
         <geom name="transparent" size="2 2 .0001" type="plane"  material="mattransparent" pos="0 0 0" conaffinity="1"/>
         <geom name="floor" size="2 2 .01" type="plane"  material="matfloor" pos="0 0 -0.01" conaffinity="1"/>
         <geom name="rug" size=".5 .5 .0045" material="matrug" type="box" pos="0 0 -0.005" euler="0 0 0" conaffinity="1"/>
+        -->
     
 		<!-- The location and orientation of the base model can be set using this body -->
 		<body name="mimo_location" pos="0 0 .4" euler="0 0 0">

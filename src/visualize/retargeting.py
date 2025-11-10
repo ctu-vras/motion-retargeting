@@ -74,15 +74,24 @@ def animate_two_keypoint_csvs(
     df_b = pd.read_csv(csv_b)
     names = _kp_names_from_BODY25()
     if ignore_kps is not None and len(ignore_kps) > 0:
+        ignore_kps = [x.strip() for x in ignore_kps[0].split(",")]
         print("[warn] Ignoring keypoints:", ignore_kps)
         names = [n for n in names if n not in ignore_kps]
+        print(names)
 
+    # Compute MAE from non-ignored KPs
     A = _extract_xyz_df(df_a, names)  # (T1,K,3)
     B = _extract_xyz_df(df_b, names)  # (T2,K,3)
     T = min(A.shape[0], B.shape[0])   # sync by min length
     A = A[:T]; B = B[:T]
-
     mae = _compute_mae_series(A, B)   # (T,)
+
+    # For visualization, retain all KPs
+    names = _kp_names_from_BODY25()
+    A = _extract_xyz_df(df_a, names)  # (T1,K,3)
+    B = _extract_xyz_df(df_b, names)  # (T2,K,3)
+    T = min(A.shape[0], B.shape[0])   # sync by min length
+    A = A[:T]; B = B[:T]
 
     # Compute axis limits from both sequences
     both = np.concatenate([A.reshape(T, -1, 3), B.reshape(T, -1, 3)], axis=1)  # (T, 2K, 3)
