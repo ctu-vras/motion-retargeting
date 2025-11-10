@@ -90,6 +90,7 @@ def retarget(
     steps_per_frame: int = 1,
     steps_init: int = 10,
     realtime: bool = False,           # only used in viewer mode
+    is_robot: bool = False,
 ):
     """
     Drive welded+baked mocaps from a BODY_25 CSV and visualize.
@@ -97,9 +98,14 @@ def retarget(
     - If out_path is not None: offscreen render to GIF/MP4 (requires imageio; MP4 needs imageio-ffmpeg).
     """
     # init env (mocaps already aligned from XML)
-    env = Env(os.path.abspath(scene_xml_path))
-    env.reset()
-    model, data = env.model, env.data
+    if is_robot:
+        model = mujoco.MjModel.from_xml_path(os.path.abspath(scene_xml_path))
+        data = mujoco.MjData(model)
+        mujoco.mj_forward(model, data)
+    else:
+        env = Env(os.path.abspath(scene_xml_path))
+        env.reset()
+        model, data = env.model, env.data
 
     # build mocap targets from model
     mocap_name_to_idx = _build_mocap_index_map(model)
@@ -207,7 +213,8 @@ def retarget(
     np.savetxt(f"{out_path}/qpos.csv", tracked_qpos, delimiter=',')
     print(f"[OK] stored tracked qpos → {out_path}/qpos.csv")
 
-    env.close()
+    if not is_robot:
+        env.close()
 
 
 if __name__ == "__main__":
@@ -220,6 +227,7 @@ if __name__ == "__main__":
     ap.add_argument("--fps", type=float, default=30.0, help="Frames per second")
     ap.add_argument("--steps_per_frame", type=int, default=10, help="How many physics steps per frame.")
     ap.add_argument("--steps_init", type=int, default=100, help="How many physics steps at .")
+    ap.add_argument("--is_robot", action="store_true", help="Use of humanoid robot instead of MIMo.")
     args = ap.parse_args()
 
     retarget(
@@ -232,4 +240,5 @@ if __name__ == "__main__":
         realtime=True,              # set True to pace wall-clock
         steps_per_frame=args.steps_per_frame,          # raise (e.g. 2–5) if the sim is stiff
         steps_init=args.steps_init,          # raise (e.g. 2–5) if the sim is stiff
+        is_robot=args.is_robot,
     )
