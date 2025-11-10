@@ -24,6 +24,7 @@ import pandas as pd
 import yaml
 import os
 import json
+import mujoco
 
 from ..utils import BODY_25, BODY_25_PAIRS, BODY_25_SKELETON
 
@@ -160,6 +161,7 @@ def _canonicalize(df: pd.DataFrame,
 
     
 def _standardize(df: pd.DataFrame,
+                 robot_path: str = None,
                  eps: float = 1e-12) -> pd.DataFrame:
     """
     Standardize skeleton segment lengths based on BODY_25_SKELETON.
@@ -199,21 +201,49 @@ def _standardize(df: pd.DataFrame,
     # ---- 1) Precompute median lengths per segment from ORIGINAL data ----
     median_len = {}  # ((kp1, kp2)) -> float
 
-    for (kp1, kp2), _anchor in BODY_25_SKELETON:
-        if not (_has_kp(kp1) and _has_kp(kp2)):
-            continue
+    if robot_path:
 
-        p1 = orig[[f"{kp1}_x", f"{kp1}_y", f"{kp1}_z"]].to_numpy(dtype=float)
-        p2 = orig[[f"{kp2}_x", f"{kp2}_y", f"{kp2}_z"]].to_numpy(dtype=float)
+        model = mujoco.MjModel.from_xml_path(robot_path)
+        data = mujoco.MjData(model)
+        mujoco.mj_forward(model, data)
 
-        d = np.linalg.norm(p2 - p1, axis=1)
-        d = d[np.isfinite(d)]
-        if d.size == 0:
-            continue
+        for (kp1, kp2), _ in BODY_25_SKELETON:
 
-        m = float(np.nanmedian(d))
-        if np.isfinite(m) and m > eps:
-            median_len[(kp1, kp2)] = m
+            site_name1 = f"BODY_25:{kp1}"
+            site_name2 = f"BODY_25:{kp2}"
+
+            id1 = mujoco.mj_name2id(model, mujoco.mjtObj.mjOBJ_SITE, site_name1)
+            id2 = mujoco.mj_name2id(model, mujoco.mjtObj.mjOBJ_SITE, site_name2)
+
+            if id1 == -1 or id2 == -1:
+                # Silently skip if a site isn't found
+                continue
+
+            pos1 = data.site_xpos[id1]
+            pos2 = data.site_xpos[id2]
+
+            length = float(np.linalg.norm(pos1 - pos2))
+
+            if length > eps:
+                median_len[(kp1, kp2)] = length
+
+    else:
+
+        for (kp1, kp2), _anchor in BODY_25_SKELETON:
+            if not (_has_kp(kp1) and _has_kp(kp2)):
+                continue
+
+            p1 = orig[[f"{kp1}_x", f"{kp1}_y", f"{kp1}_z"]].to_numpy(dtype=float)
+            p2 = orig[[f"{kp2}_x", f"{kp2}_y", f"{kp2}_z"]].to_numpy(dtype=float)
+
+            d = np.linalg.norm(p2 - p1, axis=1)
+            d = d[np.isfinite(d)]
+            if d.size == 0:
+                continue
+
+            m = float(np.nanmedian(d))
+            if np.isfinite(m) and m > eps:
+                median_len[(kp1, kp2)] = m
 
     # ---- 2) Apply standardization frame-by-frame, in skeleton order ----
     T = len(orig)
@@ -350,6 +380,7 @@ def _save_skeleton_json(df: pd.DataFrame, out_path: str, pairs: list[tuple[str, 
 
 def convert_to_body_25(input_name: str, config_yaml: str, output_name: str,
                        start_frame: Optional[int] = None, end_frame: Optional[int] = None,
+                       robot_path: str = None,
                        skeleton_dir: Optional[str] = None) -> None:
 
     
@@ -470,7 +501,7 @@ def convert_to_body_25(input_name: str, config_yaml: str, output_name: str,
         _save_skeleton_json(canonical_df, os.path.join(skeleton_dir, f"canonical.json"), BODY_25_PAIRS)
 
     # --- Standardize ---   # All frames with equal distance between MidHip and Neck
-    standard_df = _standardize(out_df)
+    standard_df = _standardize(out_df, robot_path)
     standard_df.to_csv(f'{output_name[:-4]}_standard.csv', index=False)
     print(f"Saved standard BODY_25 file → {output_name[:-4]}_standard.csv")
 
@@ -490,11 +521,14 @@ def main():
                 help="First frame (inclusive) to use from input CSV")
     ap.add_argument("--end-frame", type=int, default=None,
                 help="Last frame (exclusive) to use from input CSV")
+    ap.add_argument("--robot_path", type=str, default=None,
+                help="The path to the humanoid robot.")
     args = ap.parse_args()
     convert_to_body_25(args.input, args.config, args.output,
                        skeleton_dir=args.skeleton_dir,
                        start_frame=args.start_frame,
-                       end_frame=args.end_frame)
+                       end_frame=args.end_frame,
+                       robot_path=args.robot_path)
 
 
 if __name__ == "__main__":
