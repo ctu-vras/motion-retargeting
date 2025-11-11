@@ -29,10 +29,10 @@ BODY_25_PAIRS: List[Tuple[str,str]] = [
 BODY_25_SKELETON: List[Tuple[Tuple[str,str],str]] = [
     (("Neck","MidHip"), "MidHip"),
     (("Nose","Neck"), "Neck"),
-    (("LEar","Nose"), "Nose"),  
-    (("LEye","Nose"), "Nose"),
-    (("REar","Nose"), "Nose"),
-    (("REye","Nose"), "Nose"),
+    (("LEar","Neck"), "Neck"),
+    (("LEye","Neck"), "Neck"),
+    (("REar","Neck"), "Neck"),
+    (("REye","Neck"), "Neck"),
     (("LShoulder","Neck"), "Neck"),
     (("LShoulder","LElbow"), "LShoulder"),
     (("LElbow","LWrist"), "LElbow"),
@@ -48,9 +48,9 @@ BODY_25_SKELETON: List[Tuple[Tuple[str,str],str]] = [
     (("RHip","MidHip"), "MidHip"),
     (("RHip","RKnee"), "RHip"),
     (("RKnee","RAnkle"), "RKnee"),
-    (("RAnkle","RHeel"), "Rankle"),
-    (("RAnkle","RBigToe"), "Rankle"),
-    (("RAnkle","RSmallToe"), "Rankle"),
+    (("RAnkle","RHeel"), "RAnkle"),
+    (("RAnkle","RBigToe"), "RAnkle"),
+    (("RAnkle","RSmallToe"), "RAnkle"),
 ]
 
 MIMO_GEOMS_TO_TOUCH_REGIONS: Dict[str, str] = {
