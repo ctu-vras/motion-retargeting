@@ -92,6 +92,7 @@ def retarget_and_render(
     steps_per_frame: int = 1,
     steps_init: int = 10,
     realtime: bool = False,           # only used in viewer mode
+    is_robot: bool = False,
 ):
     """
     Drive welded+baked mocaps from a BODY_25 CSV and visualize.
@@ -99,9 +100,14 @@ def retarget_and_render(
     - If out_path is not None: offscreen render to GIF/MP4 (requires imageio; MP4 needs imageio-ffmpeg).
     """
     # init env (mocaps already aligned from XML)
-    env = Env(os.path.abspath(scene_xml_path))
-    env.reset()
-    model, data = env.model, env.data
+    if is_robot:
+        model = mujoco.MjModel.from_xml_path(os.path.abspath(scene_xml_path))
+        data = mujoco.MjData(model)
+        mujoco.mj_forward(model, data)
+    else:
+        env = Env(os.path.abspath(scene_xml_path))
+        env.reset()
+        model, data = env.model, env.data
 
     # build mocap targets from model
     mocap_name_to_idx = _build_mocap_index_map(model)
@@ -115,7 +121,8 @@ def retarget_and_render(
     targets.sort()
     if not targets:
         print("[warn] no mocap bodies with prefix 'mocap_' found.")
-        env.close()
+        if not is_robot:
+            env.close()
         return
 
     # data
@@ -144,7 +151,8 @@ def retarget_and_render(
                     break
                 if realtime:
                     time.sleep(dt)
-        env.close()
+        if not is_robot:
+            env.close()
         return
 
     # -------- offscreen mode (to GIF/MP4) --------
@@ -187,7 +195,8 @@ def retarget_and_render(
     else:
         imageio.mimsave(out_path, frames, fps=fps)
     print(f"[OK] wrote video → {out_path}")
-    env.close()
+    if not is_robot:
+        env.close()
 
 
 if __name__ == "__main__":
@@ -202,6 +211,7 @@ if __name__ == "__main__":
     ap.add_argument("--height", type=int, default=500, help="Height for offscreen render")
     ap.add_argument("--steps_per_frame", type=int, default=1, help="How many physics steps per frame.")
     ap.add_argument("--steps_init", type=int, default=10, help="How many physics steps at .")
+    ap.add_argument("--is_robot", action="store_true", help="Use of humanoid robot instead of MIMo.")
     args = ap.parse_args()
 
     retarget_and_render(
@@ -217,4 +227,5 @@ if __name__ == "__main__":
         realtime=True,              # set True to pace wall-clock
         steps_per_frame=args.steps_per_frame,          # raise (e.g. 2–5) if the sim is stiff
         steps_init=args.steps_init,          # raise (e.g. 2–5) if the sim is stiff
+        is_robot=args.is_robot,
     )
