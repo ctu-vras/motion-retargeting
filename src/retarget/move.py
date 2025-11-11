@@ -7,7 +7,7 @@ import mujoco
 from mujoco import viewer
 import imageio.v2 as imageio  # for GIF/MP4 writing
 
-from src.envs.retarget import MIMoRetargetEnv as Env
+from src.envs.simulate import MIMoSimulateEnv as Env
 
 # ---------- helpers (same naming as before) ----------
 
