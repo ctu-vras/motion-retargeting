@@ -36,7 +36,7 @@ def run_command(cmd_list, stage_name=""):
 def prepare_robot(data_dir, robot_path):
     """Prepares the humanoid robot by loading <include> elements and adjusting paths."""
 
-    print("--- [Preparation Humanoid Robot] ---")
+    print("--- [prepare_robot] ---")
 
     output_path = data_dir / "scenes/robot.xml"
 
@@ -47,30 +47,21 @@ def prepare_robot(data_dir, robot_path):
     tree = ET.parse(output_path)
     root = tree.getroot()
 
-    camera_name = "top"
-    worldbody = root.find('worldbody')
-
-    new_camera = ET.Element('camera')
-    new_camera.set('name', camera_name)
-    new_camera.set('pos', '0 0 2')
-    new_camera.set('euler', '0 0 90')
-    new_camera.set('mode', 'fixed')
-
-    worldbody.append(new_camera)
-
-    # Get the absolute directory for the meshdir.
     compiler_tag = root.find('.//compiler')
+
     meshdir = compiler_tag.get('meshdir')
-    print(f"Found original meshdir: {meshdir}")
-    meshdir_abs = (Path(robot_path).parent.resolve() / meshdir).resolve()
+    if meshdir is not None:
+        meshdir_abs = (Path(robot_path).parent.resolve() / meshdir).resolve()
+        meshdir_new = os.path.relpath(meshdir_abs, output_path.parent.resolve())
+        compiler_tag.set('meshdir', meshdir_new)
 
-    # Create the new relative path for the meshdir based on the output path.
-    meshdir_new = os.path.relpath(meshdir_abs, output_path.parent.resolve())
-    print(f"Calculated new relative meshdir: {meshdir_new}")
+    texturedir = compiler_tag.get('texturedir')
+    if texturedir is not None:
+        texturedir_abs = (Path(robot_path).parent.resolve() / texturedir).resolve()
+        texturedir_new = os.path.relpath(texturedir_abs, output_path.parent.resolve())
+        compiler_tag.set('texturedir', texturedir_new)
 
-    compiler_tag.set('meshdir', meshdir_new)
     tree.write(str(output_path), encoding='utf-8', xml_declaration=True)
-    print(f"Successfully updated and saved: {output_path}")
 
 
 def main():
@@ -113,7 +104,8 @@ def main():
     visualize = is_true(config.get('visualize'))
 
     # Prepare the robot XML file.
-    prepare_robot(data_dir, robot_path)
+    if robot_path:
+        prepare_robot(data_dir, robot_path)
 
     # --- Pipeline Stages ---
 
