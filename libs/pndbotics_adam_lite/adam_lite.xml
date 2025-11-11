@@ -139,14 +139,14 @@
               <geom size="0.04 0.03 0.15" pos="0 0 -0.2" type="box" class="collision"/>
               <body name="anklePitchLeft" pos="0 0 -0.37">
                 <inertial pos="0 0 0" mass="0.031" diaginertia="3.23e-06 3.23e-06 2.1e-06"/>
-                <joint name="anklePitch_Left" pos="0 0 0" axis="0 1 0" range="-1 0.35" actuatorfrcrange="-40 40"
-                  armature="0.001"/>
+                <!-- <joint name="anklePitch_Left" pos="0 0 0" axis="0 1 0" range="-1 0.35" actuatorfrcrange="-40 40"
+                  armature="0.001"/> -->
                 <site name="BODY_25:LAnkle" type="sphere" size=".01" pos="0 0 0" rgba="1 0 0 1"/>
                 <geom mesh="anklePitchLeft" class="visual"/>
                 <body name="toeLeft">
                   <inertial pos="0.0370066 -2.063e-05 -0.0419868" quat="0.00469469 0.673963 -0.00294814 0.738744"
                     mass="0.4758" diaginertia="0.00159292 0.00152195 0.000273726"/>
-                  <joint name="ankleRoll_Left" pos="0 0 0" axis="1 0 0" range="-0.3491 0.3491" actuatorfrcrange="-12 12"/>
+                  <!-- <joint name="ankleRoll_Left" pos="0 0 0" axis="1 0 0" range="-0.3491 0.3491" actuatorfrcrange="-12 12"/> -->
                   <geom mesh="toeLeft_0" material="pnd_logo" class="visual"/>
                   <geom mesh="toeLeft_1" class="visual"/>
                   <geom mesh="toeLeft_2" material="pnd_logo" class="visual"/>
@@ -195,15 +195,15 @@
               <geom size="0.04 0.03 0.15" pos="0 0 -0.2" type="box" class="collision"/>
               <body name="anklePitchRight" pos="0 0 -0.37">
                 <inertial pos="0 0 0" mass="0.031" diaginertia="3.23e-06 3.23e-06 2.1e-06"/>
-                <joint name="anklePitch_Right" pos="0 0 0" axis="0 1 0" range="-1 0.35" actuatorfrcrange="-40 40"
-                  armature="0.001"/>
-                <site name="BODY_25:Ankle" type="sphere" size=".01" pos="0 0 0" rgba="1 0 0 1"/>
+                <!-- <joint name="anklePitch_Right" pos="0 0 0" axis="0 1 0" range="-1 0.35" actuatorfrcrange="-40 40"
+                  armature="0.001"/> -->
+                <site name="BODY_25:RAnkle" type="sphere" size=".01" pos="0 0 0" rgba="1 0 0 1"/>
                 <geom mesh="anklePitchRight" class="visual"/>
                 <body name="toeRight">
                   <inertial pos="0.037003 2.151e-05 -0.0419756" quat="-0.00470409 0.67392 0.00290833 0.738784"
                     mass="0.4758" diaginertia="0.00159272 0.00152205 0.000274003"/>
-                  <joint name="ankleRoll_Right" pos="0 0 0" axis="1 0 0" range="-0.3491 0.3491"
-                    actuatorfrcrange="-12 12"/>
+                  <!-- <joint name="ankleRoll_Right" pos="0 0 0" axis="1 0 0" range="-0.3491 0.3491"
+                    actuatorfrcrange="-12 12"/> -->
                   <geom mesh="toeRight_0" material="pnd_logo" class="visual"/>
                   <geom mesh="toeRight_1" material="pnd_logo" class="visual"/>
                   <geom mesh="toeRight_2" class="visual"/>
@@ -271,13 +271,13 @@
                     <inertial pos="-0.0216442 0.0277621 -0.0446964" quat="0.897923 0.0631943 -0.210786 -0.381195"
                       mass="0.854" diaginertia="0.000828975 0.000780354 0.000400291"/>
                     <joint name="elbow_Left" pos="0 0 0" axis="0 1 0" range="-2 0" actuatorfrcrange="-30 30"/>
-                    <site name="BODY_25:Lelbow" type="sphere" size=".01" pos="0 0.0285 0" rgba="1 0 0 1"/>
+                    <site name="BODY_25:LElbow" type="sphere" size=".01" pos="0 0.0285 0" rgba="1 0 0 1"/>
                     <geom mesh="elbowLeft_0" class="visual"/>
                     <geom mesh="elbowLeft_1" class="visual"/>
                     <body name="wristYawLeft" pos="-0.025 0.0285 -0.0729">
                       <inertial pos="1.826e-05 -0.00013856 -0.156089" quat="0.724287 0.000597867 -0.000753285 0.689498"
                         mass="0.7346" diaginertia="0.00772314 0.00772306 0.000299893"/>
-                      <joint name="wristYaw_Left" pos="0 0 0" axis="0 0 1" actuatorfrcrange="-6.4 6.4"/>
+                      <!-- <joint name="wristYaw_Left" pos="0 0 0" axis="0 0 1" actuatorfrcrange="-6.4 6.4"/> -->
                       <site name="BODY_25:LWrist" type="sphere" size=".01" pos="0 0 -0.28" rgba="1 0 0 1"/>
                       <geom mesh="wristYawLeft_0" material="black" class="visual"/>
                       <geom mesh="wristYawLeft_1" class="visual"/>
@@ -319,7 +319,7 @@
                     <body name="wristYawRight" pos="-0.025 -0.0285 -0.0729">
                       <inertial pos="1.64e-05 0.00018166 -0.177952" quat="0.698472 -0.000816832 0.000645819 0.715636"
                         mass="0.7346" diaginertia="0.00788006 0.00787989 0.000312547"/>
-                      <joint name="wristYaw_Right" pos="0 0 0" axis="0 0 1" actuatorfrcrange="-6.4 6.4"/>
+                      <!-- <joint name="wristYaw_Right" pos="0 0 0" axis="0 0 1" actuatorfrcrange="-6.4 6.4"/> -->
                       <site name="BODY_25:RWrist" type="sphere" size=".01" pos="0 0 -0.28" rgba="1 0 0 1"/>
                       <geom mesh="wristYawRight_0" material="black" class="visual"/>
                       <geom mesh="wristYawRight_1" class="visual"/>
@@ -339,14 +339,14 @@
     <motor joint="hipRoll_Left" name="hipRoll_Left" ctrlrange="-160.0 160.0"/>
     <motor joint="hipYaw_Left" name="hipYaw_Left" ctrlrange="-105.0 105.0"/>
     <motor joint="kneePitch_Left" name="kneePitch_Left" ctrlrange="-230.0 230.0"/>
-    <motor joint="anklePitch_Left" name="anklePitch_Left" ctrlrange="-40.0 40.0"/>
-    <motor joint="ankleRoll_Left" name="ankleRoll_Left" ctrlrange="-12.0 12.0"/>
+    <!-- <motor joint="anklePitch_Left" name="anklePitch_Left" ctrlrange="-40.0 40.0"/>
+    <motor joint="ankleRoll_Left" name="ankleRoll_Left" ctrlrange="-12.0 12.0"/> -->
     <motor joint="hipPitch_Right" name="hipPitch_Right" ctrlrange="-230.0 230.0"/>
     <motor joint="hipRoll_Right" name="hipRoll_Right" ctrlrange="-160.0 160.0"/>
     <motor joint="hipYaw_Right" name="hipYaw_Right" ctrlrange="-105.0 105.0"/>
     <motor joint="kneePitch_Right" name="kneePitch_Right" ctrlrange="-230.0 230.0"/>
-    <motor joint="anklePitch_Right" name="anklePitch_Right" ctrlrange="-40.0 40.0"/>
-    <motor joint="ankleRoll_Right" name="ankleRoll_Right" ctrlrange="-12.0 12.0"/>
+    <!-- <motor joint="anklePitch_Right" name="anklePitch_Right" ctrlrange="-40.0 40.0"/>
+    <motor joint="ankleRoll_Right" name="ankleRoll_Right" ctrlrange="-12.0 12.0"/> -->
     <motor joint="waistRoll" name="waistRoll" ctrlrange="-110.0 110.0"/>
     <motor joint="waistPitch" name="waistPitch" ctrlrange="-110.0 110.0"/>
     <motor joint="waistYaw" name="waistYaw" ctrlrange="-110.0 110.0"/>
@@ -354,11 +354,11 @@
     <motor joint="shoulderRoll_Left" name="shoulderRoll_Left" ctrlrange="-65.0 65.0"/>
     <motor joint="shoulderYaw_Left" name="shoulderYaw_Left" ctrlrange="-65.0 65.0"/>
     <motor joint="elbow_Left" name="elbow_Left" ctrlrange="-30.0 30.0"/>
-    <motor joint="wristYaw_Left" name="wristYaw_Left" ctrlrange="-6.4 6.4"/>
+    <!-- <motor joint="wristYaw_Left" name="wristYaw_Left" ctrlrange="-6.4 6.4"/> -->
     <motor joint="shoulderPitch_Right" name="shoulderPitch_Right" ctrlrange="-65.0 65.0"/>
     <motor joint="shoulderRoll_Right" name="shoulderRoll_Right" ctrlrange="-65.0 65.0"/>
     <motor joint="shoulderYaw_Right" name="shoulderYaw_Right" ctrlrange="-65.0 65.0"/>
     <motor joint="elbow_Right" name="elbow_Right" ctrlrange="-30.0 30.0"/>
-    <motor joint="wristYaw_Right" name="wristYaw_Right" ctrlrange="-6.4 6.4"/>
+    <!-- <motor joint="wristYaw_Right" name="wristYaw_Right" ctrlrange="-6.4 6.4"/> -->
   </actuator>
 </mujoco>
