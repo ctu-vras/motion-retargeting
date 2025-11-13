@@ -113,13 +113,13 @@
               <body name="left_foot_roll_link" pos="0 0 -0.28">
                 <inertial pos="0 0.0018625 0" quat="0.5 0.5 -0.5 0.5" mass="0.113"
                   diaginertia="2.927e-05 2.49e-05 1.175e-05"/>
-                <joint class="joint_4530E" name="left_ankle_roll_joint" pos="0 0 0" axis="1 0 0" range="-0.436 0.436"/>
+                <!-- <joint class="joint_4530E" name="left_ankle_roll_joint" pos="0 0 0" axis="1 0 0" range="-0.436 0.436"/> -->
                 <site name="BODY_25:LAnkle" type="sphere" size=".01" pos="0 0 0" rgba="1 0 0 1" group="0"/>
                 <geom class="visual" mesh="left_foot_roll_link"/>
                 <body name="left_foot_pitch_link">
                   <inertial pos="0.031083 -0.00011033 -0.031859" quat="5.38314e-05 0.70921 -0.0030347 0.704991"
                     mass="0.528" diaginertia="0.00183246 0.00168042 0.000253637"/>
-                  <joint class="joint_4530E" name="left_ankle_pitch_joint" pos="0 0 0" axis="0 1 0" range="-0.785 0.785"/>
+                  <!-- <joint class="joint_4530E" name="left_ankle_pitch_joint" pos="0 0 0" axis="0 1 0" range="-0.785 0.785"/> -->
                   <geom class="visual" mesh="left_foot_pitch_link"/>
                   <geom class="collision" type="mesh" mesh="left_foot_pitch_link"/>
                 </body>
@@ -157,13 +157,13 @@
               <body name="right_foot_roll_link" pos="0 0 -0.28">
                 <inertial pos="0 -0.0018793 0" quat="0.5 0.5 -0.5 0.5" mass="0.113"
                   diaginertia="2.933e-05 2.497e-05 1.175e-05"/>
-                <joint class="joint_4530E" name="right_ankle_roll_joint" pos="0 0 0" axis="1 0 0" range="-0.436 0.436"/>
+                <!-- <joint class="joint_4530E" name="right_ankle_roll_joint" pos="0 0 0" axis="1 0 0" range="-0.436 0.436"/> -->
                 <site name="BODY_25:RAnkle" type="sphere" size=".01" pos="0 0 0" rgba="1 0 0 1" group="0"/>
                 <geom class="visual" mesh="right_foot_roll_link"/>
                 <body name="right_foot_pitch_link">
                   <inertial pos="0.031082 0.0001577 -0.031593" quat="-0.00199687 0.709212 0.00129162 0.704991"
                     mass="0.528" diaginertia="0.00183246 0.00168033 0.000253623"/>
-                  <joint class="joint_4530E" name="right_ankle_pitch_joint" pos="0 0 0" axis="0 1 0"
+                  <!-- <joint class="joint_4530E" name="right_ankle_pitch_joint" pos="0 0 0" axis="0 1 0" -->
                     range="-0.785 0.785"/>
                   <geom class="visual" mesh="right_foot_pitch_link"/>
                   <geom class="collision" type="mesh" mesh="right_foot_pitch_link"/>
@@ -229,7 +229,7 @@
                   <body name="left_hand_yaw_link" pos="0 0 -0.1005">
                     <inertial pos="-0.0020835 6.386e-05 -0.013715" quat="0.999837 -0.00132735 -0.00221673 0.0178597"
                       mass="0.44" diaginertia="0.000433576 0.000407568 0.000270066"/>
-                    <joint class="joint_4530E" name="left_wrist_yaw_joint" pos="0 0 0" axis="0 0 1" range="-1.832 1.832"/>
+                    <!-- <joint class="joint_4530E" name="left_wrist_yaw_joint" pos="0 0 0" axis="0 0 1" range="-1.832 1.832"/> -->
                     <geom class="visual" mesh="left_hand_yaw_link"/>
                     <geom class="collision" size="0.032 0.06" type="cylinder"/>
                     <body name="left_end_effector_link" pos="0 0 -0.1045">
@@ -273,7 +273,7 @@
                   <body name="right_hand_yaw_link" pos="0 0 -0.1005">
                     <inertial pos="-0.00020719 -1.94e-05 -0.013715" quat="0.999257 -0.00336645 -0.00376299 0.0381993"
                       mass="0.44" diaginertia="0.000432418 0.000408738 0.000270055"/>
-                    <joint class="joint_4530E" name="right_wrist_yaw_joint" pos="0 0 0" axis="0 0 1"
+                    <!-- <joint class="joint_4530E" name="right_wrist_yaw_joint" pos="0 0 0" axis="0 0 1" -->
                       range="-1.832 1.832"/>
                     <geom class="visual" mesh="right_hand_yaw_link"/>
                     <geom class="collision" size="0.032 0.06" type="cylinder"/>
@@ -301,16 +301,16 @@
     <motor class="motor_6043E" name="left_hip_roll_link" joint="left_hip_roll_joint"/>
     <motor class="motor_6043E" name="left_hip_yaw_link" joint="left_hip_yaw_joint"/>
     <motor class="motor_8029E" name="left_knee_pitch_link" joint="left_knee_pitch_joint"/>
-    <motor class="motor_4530E" name="left_ankle_roll_link" joint="left_ankle_roll_joint"/>
-    <motor class="motor_4530E" name="left_ankle_pitch_link" joint="left_ankle_pitch_joint"/>
+    <!-- <motor class="motor_4530E" name="left_ankle_roll_link" joint="left_ankle_roll_joint"/>
+    <motor class="motor_4530E" name="left_ankle_pitch_link" joint="left_ankle_pitch_joint"/> -->
 
     <!-- right leg -->
     <motor class="motor_8029E" name="right_hip_pitch" joint="right_hip_pitch_joint"/>
     <motor class="motor_6043E" name="right_hip_roll" joint="right_hip_roll_joint"/>
     <motor class="motor_6043E" name="right_hip_yaw" joint="right_hip_yaw_joint"/>
     <motor class="motor_8029E" name="right_knee_pitch" joint="right_knee_pitch_joint"/>
-    <motor class="motor_4530E" name="right_ankle_roll" joint="right_ankle_roll_joint"/>
-    <motor class="motor_4530E" name="right_ankle_pitch" joint="right_ankle_pitch_joint"/>
+    <!-- <motor class="motor_4530E" name="right_ankle_roll" joint="right_ankle_roll_joint"/>
+    <motor class="motor_4530E" name="right_ankle_pitch" joint="right_ankle_pitch_joint"/> -->
 
     <!-- waist -->
     <motor class="motor_6043E" name="waist_yaw" joint="waist_yaw_joint"/>
@@ -319,15 +319,15 @@
     <motor class="motor_6043E" name="left_shoulder_pitch" joint="left_shoulder_pitch_joint"/>
     <motor class="motor_4530E" name="left_shoulder_roll" joint="left_shoulder_roll_joint"/>
     <motor class="motor_4530E" name="left_shoulder_yaw" joint="left_shoulder_yaw_joint"/>
-    <motor class="motor_4530E" name="left_elbow_pitch" joint="left_elbow_pitch_joint"/>
-    <motor class="motor_4530E" name="left_wrist_yaw" joint="left_wrist_yaw_joint"/>
+    <!-- <motor class="motor_4530E" name="left_elbow_pitch" joint="left_elbow_pitch_joint"/>
+    <motor class="motor_4530E" name="left_wrist_yaw" joint="left_wrist_yaw_joint"/> -->
 
     <!-- right arm -->
     <motor class="motor_6043E" name="right_shoulder_pitch" joint="right_shoulder_pitch_joint"/>
     <motor class="motor_4530E" name="right_shoulder_roll" joint="right_shoulder_roll_joint"/>
     <motor class="motor_4530E" name="right_shoulder_yaw" joint="right_shoulder_yaw_joint"/>
-    <motor class="motor_4530E" name="right_elbow_pitch" joint="right_elbow_pitch_joint"/>
-    <motor class="motor_4530E" name="right_wrist_yaw" joint="right_wrist_yaw_joint"/>
+    <!-- <motor class="motor_4530E" name="right_elbow_pitch" joint="right_elbow_pitch_joint"/>
+    <motor class="motor_4530E" name="right_wrist_yaw" joint="right_wrist_yaw_joint"/> -->
   </actuator>
 
   <sensor>

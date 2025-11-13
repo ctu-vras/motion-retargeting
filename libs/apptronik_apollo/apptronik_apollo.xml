@@ -144,17 +144,17 @@
                                         <geom class="visual_dark" mesh="l_elbow_fe_link"/>
                                         <body name="l_wrist_roll_link" pos="-0.04 0 -0.06" quat="0.707105 0 0 0.707108">
                                             <inertial pos="0.0088493 0.000434657 -0.071867" quat="0.701782 -0.0503482 -0.0435035 0.709278" mass="0.694478" diaginertia="0.00294512 0.00284275 0.000723985"/>
-                                            <joint name="l_wrist_roll" axis="0 0 1" range="-1.65806 1.65806" actuatorfrcrange="-10.6 10.6" damping="15" frictionloss="0" armature="0.0368"/>
+                                            <!-- <joint name="l_wrist_roll" axis="0 0 1" range="-1.65806 1.65806" actuatorfrcrange="-10.6 10.6" damping="15" frictionloss="0" armature="0.0368"/> -->
                                             <geom class="visual_light" mesh="l_wrist_roll_link"/>
                                             <geom name="collision_cylinder_l_arm" size="0.04755 0.1076" pos="0 0 -0.1" type="capsule" class="collision"/>
                                             <body name="l_wrist_yaw_link" pos="0.025 0 -0.2">
                                                 <inertial pos="-9.66662e-05 0.000233736 -0.000463806" quat="-0.00178423 0.710542 -0.000426355 0.703652" mass="0.0189001" diaginertia="1.89727e-06 1.24254e-06 1.0322e-06"/>
-                                                <joint name="l_wrist_yaw" axis="1 0 0" range="-0.698 0.698" actuatorfrcrange="-34.2 34.2" damping="3" frictionloss="0" armature="0.00329371"/>
+                                                <!-- <joint name="l_wrist_yaw" axis="1 0 0" range="-0.698 0.698" actuatorfrcrange="-34.2 34.2" damping="3" frictionloss="0" armature="0.00329371"/> -->
                                                 <site name="BODY_25:LWrist" type="sphere" size=".01" pos="0 0 0" rgba="1 0 0 1"/>
                                                 <geom class="visual_dark" mesh="l_wrist_yaw_link"/>
                                                 <body name="l_wrist_pitch_link" quat="0.707105 0 0 -0.707108">
                                                     <inertial pos="0.0071177 -0.038442 -0.0669519" quat="0.614861 0.00892233 0.0323416 0.787921" mass="0.806883" diaginertia="0.00459474 0.00452816 0.00206219"/>
-                                                    <joint name="l_wrist_pitch" axis="1 0 0" range="-0.75 1.588" actuatorfrcrange="-34.2 34.2" damping="3" frictionloss="0" armature="0.00288074"/>
+                                                    <!-- <joint name="l_wrist_pitch" axis="1 0 0" range="-0.75 1.588" actuatorfrcrange="-34.2 34.2" damping="3" frictionloss="0" armature="0.00288074"/> -->
                                                     <geom class="visual_dark" mesh="l_wrist_pitch_link"/>
                                                     <geom name="wrist_adapter_mesh" pos="0 -0.0297676 -0.0277946" class="visual_dark" mesh="wrist_adapter"/>
                                                     <geom name="wrist_mesh" pos="0 -0.0343657 -0.0392954" quat="0.130526 0.991445 0 0" class="visual_dark" mesh="wristmesh"/>
@@ -208,17 +208,17 @@
                                         <geom class="visual_dark" mesh="r_elbow_fe_link"/>
                                         <body name="r_wrist_roll_link" pos="-0.04 0 -0.06" quat="0.707105 0 0 -0.707108">
                                             <inertial pos="0.00887138 -0.000263913 -0.0718159" quat="0.698707 -0.0449538 -0.0486448 0.712336" mass="0.695137" diaginertia="0.00294733 0.00284457 0.000724756"/>
-                                            <joint name="r_wrist_roll" axis="0 0 1" range="-1.65806 1.65806" actuatorfrcrange="-10.6 10.6" damping="15" frictionloss="0" armature="0.0368"/>
+                                            <!-- <joint name="r_wrist_roll" axis="0 0 1" range="-1.65806 1.65806" actuatorfrcrange="-10.6 10.6" damping="15" frictionloss="0" armature="0.0368"/> -->
                                             <geom class="visual_light" mesh="r_wrist_roll_link"/>
                                             <geom name="collision_cylinder_r_arm" size="0.04755 0.1076" pos="0 0 -0.1" type="capsule" class="collision"/>
                                             <body name="r_wrist_yaw_link" pos="0.025 0 -0.2" quat="1.32679e-06 0 0 -1">
                                                 <inertial pos="9.66662e-05 0.000233736 -0.000463806" quat="-0.00044002 0.703652 -0.00179716 0.710542" mass="0.0189001" diaginertia="1.89727e-06 1.24254e-06 1.0322e-06"/>
-                                                <joint name="r_wrist_yaw" axis="1 0 0" range="-0.698 0.698" actuatorfrcrange="-34.2 34.2" damping="3" frictionloss="0" armature="0.0032937"/>
+                                                <!-- <joint name="r_wrist_yaw" axis="1 0 0" range="-0.698 0.698" actuatorfrcrange="-34.2 34.2" damping="3" frictionloss="0" armature="0.0032937"/> -->
                                                 <site name="BODY_25:RWrist" type="sphere" size=".01" pos="0 0 0" rgba="1 0 0 1"/>
                                                 <geom class="visual_dark" mesh="r_wrist_yaw_link"/>
                                                 <body name="r_wrist_pitch_link" quat="0.707105 0 0 -0.707108">
                                                     <inertial pos="0.0181202 0.0388729 -0.0688824" quat="0.630263 -0.0221958 -0.0501406 0.774443" mass="0.806683" diaginertia="0.00526208 0.00452156 0.0026899"/>
-                                                    <joint name="r_wrist_pitch" axis="1 0 0" range="-1.588 0.75" actuatorfrcrange="-34.2 34.2" damping="3" frictionloss="0" armature="0.00288075"/>
+                                                    <!-- <joint name="r_wrist_pitch" axis="1 0 0" range="-1.588 0.75" actuatorfrcrange="-34.2 34.2" damping="3" frictionloss="0" armature="0.00288075"/> -->
                                                     <geom class="visual_dark" mesh="r_wrist_pitch_link"/>
                                                     <geom pos="0 0.0297676 -0.0277946" quat="1.32679e-06 0 0 1" class="visual_dark" mesh="wrist_adapter"/>
                                                     <geom pos="1.22016e-08 0.0343657 -0.0392954" quat="1.73181e-07 1.31544e-06 0.991445 0.130526" class="visual_dark" mesh="wristmesh"/>
@@ -274,7 +274,7 @@
                             <geom name="collision_capsule_body_l_shin" size="0.071 0.15" pos="0.0476 0.0061 -0.19" quat="0.998048 0 0.0624593 0" type="capsule" class="collision"/>
                             <body name="l_ankle_ie_link" pos="0.05 0 -0.425" quat="0.987672 0.0864102 -0.130029 0.0113761">
                                 <inertial pos="0.00995038 9.93144e-05 0.000832075" quat="0.692933 0.691803 0.145013 -0.14221" mass="0.12478" diaginertia="4.80038e-05 4.18024e-05 1.66067e-05"/>
-                                <joint name="l_ankle_ie" axis="1 0 0" range="-0.654498 0.305433" actuatorfrcrange="-120 120" damping="11" frictionloss="0.89" armature="0.121874"/>
+                                <!-- <joint name="l_ankle_ie" axis="1 0 0" range="-0.654498 0.305433" actuatorfrcrange="-120 120" damping="11" frictionloss="0.89" armature="0.121874"/> -->
                                 <site name="BODY_25:LAnkle" type="sphere" size=".01" pos="0 0 0" rgba="1 0 0 1"/>
                                 <geom class="visual_dark" mesh="l_ankle_ie_link"/>
                                 <body name="l_foot_link" quat="0.965926 0 0.258819 0">
@@ -285,7 +285,7 @@
                                         <site name="l_foot_bl" pos="-0.1 -0.0425 -0.0215"/>
                                     </frame>
                                     <inertial pos="0.056607 -0.00200339 -0.0304112" quat="0.432893 0.587516 0.510475 0.454802" mass="1.1808" diaginertia="0.0088235 0.00838261 0.00210633"/>
-                                    <joint name="l_ankle_pd" axis="0 1 0" range="-1.5708 0.436332" actuatorfrcrange="-150 150" damping="21" frictionloss="1.87" armature="0.205456"/>
+                                    <!-- <joint name="l_ankle_pd" axis="0 1 0" range="-1.5708 0.436332" actuatorfrcrange="-150 150" damping="21" frictionloss="1.87" armature="0.205456"/> -->
                                     <geom class="visual_dark" mesh="l_foot_link"/>
                                     <geom name="collision_l_sole" size="0.1 0.0425 0.009" pos="0.0646931 -0.00550529 -0.03843" quat="0.987443 -0.0797175 -0.132426 -0.0326442" type="box" class="collision"/>
                                 </body>
@@ -316,7 +316,7 @@
                             <geom name="collision_capsule_body_r_shin" size="0.071 0.15" pos="0.0476 0.0061 -0.19" quat="0.998048 0 0.0624593 0" type="capsule" class="collision"/>
                             <body name="r_ankle_ie_link" pos="0.05 0 -0.425" quat="0.987672 -0.0864102 -0.130029 -0.0113761">
                                 <inertial pos="0.00995037 -9.921e-05 0.000832071" quat="0.69181 0.692928 0.142207 -0.145006" mass="0.12478" diaginertia="4.80035e-05 4.18021e-05 1.66065e-05"/>
-                                <joint name="r_ankle_ie" axis="1 0 0" range="-0.305433 0.654498" actuatorfrcrange="-120 120" damping="11" frictionloss="0.89" armature="0.121874"/>
+                                <!-- <joint name="r_ankle_ie" axis="1 0 0" range="-0.305433 0.654498" actuatorfrcrange="-120 120" damping="11" frictionloss="0.89" armature="0.121874"/> -->
                                 <site name="BODY_25:RAnkle" type="sphere" size=".01" pos="0 0 0" rgba="1 0 0 1"/>
                                 <geom class="visual_dark" mesh="r_ankle_ie_link"/>
                                 <body name="r_foot_link" quat="0.965926 0 0.258819 0">
@@ -327,7 +327,7 @@
                                         <site name="r_foot_bl" pos="-0.1 -0.0425 -0.0215"/>
                                     </frame>
                                     <inertial pos="0.056607 0.00200339 -0.0304112" quat="0.414902 0.606299 0.487904 0.471389" mass="1.1808" diaginertia="0.00883289 0.00837251 0.00210704"/>
-                                    <joint name="r_ankle_pd" axis="0 1 0" range="-1.5708 0.436332" actuatorfrcrange="-150 150" damping="21" frictionloss="1.87" armature="0.205456"/>
+                                    <!-- <joint name="r_ankle_pd" axis="0 1 0" range="-1.5708 0.436332" actuatorfrcrange="-150 150" damping="21" frictionloss="1.87" armature="0.205456"/> -->
                                     <geom class="visual_dark" mesh="r_foot_link"/>
                                     <geom name="collision_r_sole" size="0.1 0.0425 0.009" pos="0.0646931 0.00550529 -0.03843" quat="0.987443 0.0797175 -0.132426 0.0326442" type="box" class="collision"/>
                                 </body>
@@ -361,17 +361,17 @@
         <position name="l_shoulder_ie" kp="436" joint="l_shoulder_ie" ctrlrange="-0.471239 0.471239" forcerange="-67 67"/>
         <position name="l_shoulder_fe" kp="214" joint="l_shoulder_fe" ctrlrange="-2.18166 0.610865" forcerange="-114 114"/>
         <position name="l_elbow_fe" kp="200" joint="l_elbow_fe" ctrlrange="-2.61799 0.174533" forcerange="-114 114"/>
-        <position name="l_wrist_roll" kp="47" joint="l_wrist_roll" ctrlrange="-1.65806 1.65806" forcerange="-10.6 10.6"/>
+        <!-- <position name="l_wrist_roll" kp="47" joint="l_wrist_roll" ctrlrange="-1.65806 1.65806" forcerange="-10.6 10.6"/>
         <position name="l_wrist_yaw" kp="20" joint="l_wrist_yaw" ctrlrange="-0.785398 0.785398" forcerange="-34.2 34.2"/>
-        <position name="l_wrist_pitch" kp="18" joint="l_wrist_pitch" ctrlrange="-0.837758 1.67552" forcerange="-34.2 34.2"/>
+        <position name="l_wrist_pitch" kp="18" joint="l_wrist_pitch" ctrlrange="-0.837758 1.67552" forcerange="-34.2 34.2"/> -->
 
         <position name="r_shoulder_aa" kp="395" joint="r_shoulder_aa" ctrlrange="-1.6057 0.122173" forcerange="-78 78"/>
         <position name="r_shoulder_ie" kp="436" joint="r_shoulder_ie" ctrlrange="-0.471239 0.471239" forcerange="-67 67"/>
         <position name="r_shoulder_fe" kp="214" joint="r_shoulder_fe" ctrlrange="-2.18166 0.610865" forcerange="-114 114"/>
         <position name="r_elbow_fe" kp="200" joint="r_elbow_fe" ctrlrange="-2.61799 0.174533" forcerange="-114 114"/>
-        <position name="r_wrist_roll" kp="47" joint="r_wrist_roll" ctrlrange="-1.65806 1.65806" forcerange="-10.6 10.6"/>
+        <!-- <position name="r_wrist_roll" kp="47" joint="r_wrist_roll" ctrlrange="-1.65806 1.65806" forcerange="-10.6 10.6"/>
         <position name="r_wrist_yaw" kp="20" joint="r_wrist_yaw" ctrlrange="-0.785398 0.785398" forcerange="-34.2 34.2"/>
-        <position name="r_wrist_pitch" kp="18" joint="r_wrist_pitch" ctrlrange="-1.67552 0.837758" forcerange="-34.2 34.2"/>
+        <position name="r_wrist_pitch" kp="18" joint="r_wrist_pitch" ctrlrange="-1.67552 0.837758" forcerange="-34.2 34.2"/> -->
 
         <position name="l_hip_ie" kp="595" joint="l_hip_ie" ctrlrange="-0.567232 1.09083" forcerange="-120 120"/>
         <position name="l_hip_aa" kp="1880" joint="l_hip_aa" ctrlrange="-0.218166 0.741765" forcerange="-494 494"/>
@@ -379,8 +379,8 @@
 
         <position name="l_knee_fe" kp="606" joint="l_knee_fe" ctrlrange="0 2.61799" forcerange="-336 336"/>
 
-        <position name="l_ankle_ie" kp="420" joint="l_ankle_ie" ctrlrange="-0.654498 0.305433" forcerange="-120 120"/>
-        <position name="l_ankle_pd" kp="882" joint="l_ankle_pd" ctrlrange="-1.5708 0.436332" forcerange="-150 150"/>
+        <!-- <position name="l_ankle_ie" kp="420" joint="l_ankle_ie" ctrlrange="-0.654498 0.305433" forcerange="-120 120"/>
+        <position name="l_ankle_pd" kp="882" joint="l_ankle_pd" ctrlrange="-1.5708 0.436332" forcerange="-150 150"/> -->
 
         <position name="r_hip_ie" kp="595" joint="r_hip_ie" ctrlrange="-1.09083 0.567232" forcerange="-120 120"/>
         <position name="r_hip_aa" kp="1880" joint="r_hip_aa" ctrlrange="-0.741765 0.218166" forcerange="-494 494"/>
@@ -388,11 +388,11 @@
 
         <position name="r_knee_fe" kp="606" joint="r_knee_fe" ctrlrange="0 2.61799" forcerange="-336 336"/>
 
-        <position name="r_ankle_ie" kp="420" joint="r_ankle_ie" ctrlrange="-0.305433 0.654498" forcerange="-120 120"/>
-        <position name="r_ankle_pd" kp="882" joint="r_ankle_pd" ctrlrange="-1.5708 0.436332" forcerange="-150 150"/>
+        <!-- <position name="r_ankle_ie" kp="420" joint="r_ankle_ie" ctrlrange="-0.305433 0.654498" forcerange="-120 120"/>
+        <position name="r_ankle_pd" kp="882" joint="r_ankle_pd" ctrlrange="-1.5708 0.436332" forcerange="-150 150"/> -->
     </actuator>
 
-    <keyframe>
+    <!-- <keyframe>
         <key name="stand"
             qpos="
             0.0 0.0 1.01597
@@ -402,5 +402,5 @@
             ctrl="
             0.0 0.0 0.0 0.0 0.0 0.0
             0.08 0.1 -0.477 1.033 -0.03 -0.58 -0.08 -0.1 -0.477 1.033 0.03 -0.58 0.2 0.0 0.1 -0.4 0.0 0.0 0.0 -0.2 0.0 0.1 -0.4 0.0 0.0 0.0" />
-    </keyframe>
+    </keyframe> -->
 </mujoco>

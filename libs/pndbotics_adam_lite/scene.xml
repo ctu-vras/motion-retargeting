@@ -7,6 +7,7 @@
     <map force="0.1" fogend="10" shadowclip="3" />
     <headlight active="0" />
     <quality shadowsize="0" />
+    <global offwidth="500" offheight="500"/>
   </visual>
 
   <asset>
