@@ -1,5 +1,5 @@
 <mujoco model="N1">
-  <compiler angle="radian" meshdir="assets" autolimits="true"/>
+  <compiler angle="degree" meshdir="assets" autolimits="true"/>
 
   <default>
     <default class="N1">

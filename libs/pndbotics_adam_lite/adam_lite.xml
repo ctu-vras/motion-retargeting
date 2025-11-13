@@ -1,5 +1,5 @@
 <mujoco model="adam_lite">
-  <compiler angle="radian" meshdir="assets" texturedir="assets" autolimits="true"/>
+  <compiler angle="degree" meshdir="assets" texturedir="assets" autolimits="true"/>
 
   <default>
     <default class="adam_lite">

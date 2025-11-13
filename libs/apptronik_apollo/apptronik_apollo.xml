@@ -1,5 +1,5 @@
 <mujoco model="apptronik_apollo">
-    <compiler angle="radian" eulerseq="zyx" meshdir="assets" texturedir="assets"/>
+    <compiler angle="degree" eulerseq="zyx" meshdir="assets" texturedir="assets"/>
 
     <option timestep="0.005" integrator="implicitfast"/>
 

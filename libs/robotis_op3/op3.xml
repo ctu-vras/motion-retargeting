@@ -1,5 +1,5 @@
 <mujoco model="robotis_op3">
-  <compiler angle="radian" meshdir="assets" autolimits="true"/>
+  <compiler angle="degree" meshdir="assets" autolimits="true"/>
 
   <asset>
     <material name="black" rgba="0.2 0.2 0.2 1"/>
