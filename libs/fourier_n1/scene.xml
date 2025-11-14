@@ -24,7 +24,7 @@
     <light pos="-2 2 2" dir="1 -1 -1" directional="true" ambient="0.05 0.05 0.05" diffuse="0.2 0.2 0.2" specular="0.3 0.3 0.3" castshadow="false" />
     <light pos="-2 -2 2" dir="1 1 -1" directional="true" ambient="0.05 0.05 0.05" diffuse="0.2 0.2 0.2" specular="0.3 0.3 0.3" castshadow="false" />
 
-    <camera name="top" pos="0 0 3.5" euler="0 0 90"/>
+    <camera name="top" pos="0.26 0.12 2" euler="0 0 90"/>
   </worldbody>
 
   <!-- <keyframe>

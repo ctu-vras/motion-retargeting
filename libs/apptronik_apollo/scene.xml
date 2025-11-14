@@ -26,7 +26,7 @@
     <light pos="-2 2 2" dir="1 -1 -1" directional="true" ambient="0.05 0.05 0.05" diffuse="0.2 0.2 0.2" specular="0.3 0.3 0.3" castshadow="false" />
     <light pos="-2 -2 2" dir="1 1 -1" directional="true" ambient="0.05 0.05 0.05" diffuse="0.2 0.2 0.2" specular="0.3 0.3 0.3" castshadow="false" />
 
-    <camera name="top" pos="0 0 3.5" euler="90 0 0"/>
+    <camera name="top" pos="0.3 0.12 2.6" euler="90 0 0"/>
     <!-- <geom name="floor" size="0 0 0.05" type="plane" material="groundplane"/> -->
   </worldbody>
 
