@@ -163,6 +163,9 @@ def main():
             sys.executable, "-m", "src.retarget.move",
             "--scene", str(data_dir / "scenes/final.xml"),
             "--data", str(data_dir / "preprocessed/body25_standard.csv"),
+            "--output", f"paper/videos/{str(data_dir).split("\\")[1]}.mp4",
+            "--camera", "top",
+            "--fps", "25",
             "--is_robot",
         ], stage_name="move")
 
