@@ -4,7 +4,7 @@
     <option timestep="0.005" integrator="implicitfast"/>
 
     <default>
-        <geom contype="0" conaffinity="0" condim="1" margin="0.000500" solref="0.005 1" group="1"/>
+        <geom contype="1" conaffinity="1" group="3" rgba="0 1 0 0.4"/>
         <equality solref="0.005 1" solimp="0.99 0.999 0.00001"/>
         <joint limited="true"/>
         <light castshadow="true" diffuse="0.8 0.8 0.8"/>
@@ -12,7 +12,7 @@
             <geom rgba=".8 .5 .5 1" margin="0.010000" gap="0.010000"/>
         </default>
         <default class="visual">
-            <geom type="mesh" contype="0" conaffinity="0" group="1"/>
+            <geom type="mesh" contype="1" conaffinity="1" group="1"/>
             <default class="visual_dark">
                 <geom rgba="0.0980392 0.0980392 0.0980392 1"/>
             </default>
@@ -21,7 +21,7 @@
             </default>
         </default>
         <default class="collision">
-            <geom contype="0" conaffinity="0" group="3" rgba="0 1 0 0.4"/>
+            <geom contype="1" conaffinity="1" group="3" rgba="0 1 0 0.4"/>
         </default>
     </default>
 

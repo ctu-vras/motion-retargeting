@@ -4,7 +4,7 @@
   <default>
     <default class="adam_lite">
       <default class="visual">
-        <geom material="sliver" type="mesh" contype="0" conaffinity="0" group="2" density="0"/>
+        <geom material="sliver" type="mesh" contype="1" conaffinity="1" group="2" density="0"/>
       </default>
       <default class="collision">
         <geom group="3"/>
@@ -100,57 +100,54 @@
       <inertial pos="-0.00120281 -1.19e-06 -0.00802155" quat="0.498488 0.49834 -0.501668 0.501493" mass="10.1873"
         diaginertia="0.0751974 0.068395 0.0375323"/>
       <joint name="floating_joint" type="free" limited="false" actuatorfrclimited="false"/>
-      <geom mesh="pelvis_0" material="black" class="visual"/>
-      <geom mesh="pelvis_1" class="visual"/>
-      <geom mesh="pelvis_2" class="visual"/>
-      <geom size="0.1 0.1" quat="0.707388 0.706825 0 0" type="cylinder" class="collision"/>
+      <geom name="pelvis_0" mesh="pelvis_0" material="black" class="visual"/>
+      <geom name="pelvis_1" mesh="pelvis_1" class="visual"/>
+      <geom name="pelvis_2" mesh="pelvis_2" class="visual"/>
+      <geom name="pelvis_collision_cylinder" size="0.1 0.1" quat="0.707388 0.706825 0 0" type="cylinder" class="collision"/>
       <site name="BODY_25:MidHip" type="sphere" size=".01" pos="-0.0255 0 -0.072818" rgba="1 0 0 1"/>
       <body name="hipPitchLeft" pos="0 0.096192 -0.033241" quat="0.953716 -0.300708 0 0">
         <inertial pos="-0.0581819 0.0588948 -0.00031205" quat="0.254193 0.376686 0.60653 0.652391" mass="2.15125"
           diaginertia="0.00511936 0.00508028 0.00314942"/>
         <joint name="hipPitch_Left" pos="0 0 0" axis="0 1 0" range="-2.09 2.09" actuatorfrcrange="-230 230"/>
-        <geom mesh="hipPitchLeft_0" material="pnd_logo" class="visual"/>
-        <geom mesh="hipPitchLeft_1" class="visual"/>
+        <geom name="hipPitchLeft_0" mesh="hipPitchLeft_0" material="pnd_logo" class="visual"/>
+        <geom name="hipPitchLeft_1" mesh="hipPitchLeft_1" class="visual"/>
         <body name="hipRollLeft" pos="-0.0255 0.069 0" quat="0.953716 0.300708 0 0">
           <inertial pos="0.0399541 -0.00011618 -0.011021" quat="-0.106213 0.535564 0.044112 0.836627" mass="1.29422"
             diaginertia="0.001475 0.001371 0.00131215"/>
           <joint name="hipRoll_Left" pos="0 0 0" axis="1 0 0" range="-0.78 1.57" actuatorfrcrange="-160 160"/>
           <site name="BODY_25:LHip" type="sphere" size=".01" pos="0 0 0" rgba="1 0 0 1"/>
-          <geom mesh="hipRollLeft_0" class="visual"/>
-          <geom mesh="hipRollLeft_1" material="black" class="visual"/>
-          <geom mesh="hipRollLeft_2" material="black" class="visual"/>
-          <geom mesh="hipRollLeft_3" material="pnd_logo" class="visual"/>
+          <geom name="hipRollLeft_0" mesh="hipRollLeft_0" class="visual"/>
+          <geom name="hipRollLeft_1" mesh="hipRollLeft_1" material="black" class="visual"/>
+          <geom name="hipRollLeft_2" mesh="hipRollLeft_2" material="black" class="visual"/>
+          <geom name="hipRollLeft_3" mesh="hipRollLeft_3" material="pnd_logo" class="visual"/>
           <body name="thighLeft" pos="0.044 0 -0.0525">
             <inertial pos="0.00331195 -0.0111247 -0.135198" quat="0.675183 0.0507397 -0.0286771 0.735344" mass="6.6475"
               diaginertia="0.0628071 0.056896 0.0145546"/>
             <joint name="hipYaw_Left" pos="0 0 0" axis="0 0 1" range="-0.78 0.78" actuatorfrcrange="-105 105"/>
-            <geom mesh="thighLeft_0" material="pnd_logo" class="visual"/>
-            <geom mesh="thighLeft_1" class="visual"/>
-            <geom mesh="thighLeft_2" material="black" class="visual"/>
+            <geom name="thighLeft_0" mesh="thighLeft_0" material="pnd_logo" class="visual"/>
+            <geom name="thighLeft_1" mesh="thighLeft_1" class="visual"/>
+            <geom name="thighLeft_2" mesh="thighLeft_2" material="black" class="visual"/>
             <body name="shinLeft" pos="0 -0.0355 -0.369">
               <inertial pos="-0.00080913 0.00097265 -0.145408" quat="0.6612 -0.003018 -0.00584383 0.75018"
                 mass="2.19866" diaginertia="0.0194116 0.0193296 0.00136517"/>
               <joint name="kneePitch_Left" pos="0 0 0" axis="0 1 0" range="-0.09 2.4" actuatorfrcrange="-230 230"/>
               <site name="BODY_25:LKnee" type="sphere" size=".01" pos="0 0 0" rgba="1 0 0 1"/>
-              <geom mesh="shinLeft_0" class="visual"/>
-              <geom mesh="shinLeft_1" material="black" class="visual"/>
-              <geom mesh="shinLeft_2" material="pnd_logo" class="visual"/>
-              <geom mesh="shinLeft_3" material="black" class="visual"/>
-              <geom size="0.04 0.03 0.15" pos="0 0 -0.2" type="box" class="collision"/>
+              <geom name="shinLeft_0" mesh="shinLeft_0" class="visual"/>
+              <geom name="shinLeft_1" mesh="shinLeft_1" material="black" class="visual"/>
+              <geom name="shinLeft_2" mesh="shinLeft_2" material="pnd_logo" class="visual"/>
+              <geom name="shinLeft_3" mesh="shinLeft_3" material="black" class="visual"/>
+              <geom name="shinLeft_collision_box" size="0.04 0.03 0.15" pos="0 0 -0.2" type="box" class="collision"/>
               <body name="anklePitchLeft" pos="0 0 -0.37">
                 <inertial pos="0 0 0" mass="0.031" diaginertia="3.23e-06 3.23e-06 2.1e-06"/>
-                <!-- <joint name="anklePitch_Left" pos="0 0 0" axis="0 1 0" range="-1 0.35" actuatorfrcrange="-40 40"
-                  armature="0.001"/> -->
                 <site name="BODY_25:LAnkle" type="sphere" size=".01" pos="0 0 0" rgba="1 0 0 1"/>
-                <geom mesh="anklePitchLeft" class="visual"/>
+                <geom name="anklePitchLeft" mesh="anklePitchLeft" class="visual"/>
                 <body name="toeLeft">
                   <inertial pos="0.0370066 -2.063e-05 -0.0419868" quat="0.00469469 0.673963 -0.00294814 0.738744"
                     mass="0.4758" diaginertia="0.00159292 0.00152195 0.000273726"/>
-                  <!-- <joint name="ankleRoll_Left" pos="0 0 0" axis="1 0 0" range="-0.3491 0.3491" actuatorfrcrange="-12 12"/> -->
-                  <geom mesh="toeLeft_0" material="pnd_logo" class="visual"/>
-                  <geom mesh="toeLeft_1" class="visual"/>
-                  <geom mesh="toeLeft_2" material="pnd_logo" class="visual"/>
-                  <geom mesh="toeLeft_3" class="visual"/>
+                  <geom name="toeLeft_0" mesh="toeLeft_0" material="pnd_logo" class="visual"/>
+                  <geom name="toeLeft_1" mesh="toeLeft_1" class="visual"/>
+                  <geom name="toeLeft_2" mesh="toeLeft_2" material="pnd_logo" class="visual"/>
+                  <geom name="toeLeft_3" mesh="toeLeft_3" class="visual"/>
                   <geom name="toe1_left" size="0.015 0.11" pos="0.045 0.025 -0.049" quat="0.703845 0 0.710353 0"
                     type="cylinder" class="collision"/>
                   <geom name="toe2_left" size="0.015 0.11" pos="0.045 -0.025 -0.049" quat="0.703845 0 0.710353 0"
@@ -165,49 +162,45 @@
         <inertial pos="-0.0581816 -0.0588696 -0.00032981" quat="0.648631 0.611936 0.367995 0.263425" mass="2.15124"
           diaginertia="0.0051141 0.0050828 0.00314994"/>
         <joint name="hipPitch_Right" pos="0 0 0" axis="0 1 0" range="-2.09 2.09" actuatorfrcrange="-230 230"/>
-        <geom mesh="hipPitchRight_0" material="pnd_logo" class="visual"/>
-        <geom mesh="hipPitchRight_1" class="visual"/>
+        <geom name="hipPitchRight_0" mesh="hipPitchRight_0" material="pnd_logo" class="visual"/>
+        <geom name="hipPitchRight_1" mesh="hipPitchRight_1" class="visual"/>
         <body name="hipRollRight" pos="-0.0255 -0.069 0" quat="0.953716 -0.300708 0 0">
           <inertial pos="0.0398817 0.00011594 -0.0110209" quat="0.102657 0.530738 -0.0414919 0.840272" mass="1.29423"
             diaginertia="0.00147637 0.00137013 0.00131019"/>
           <joint name="hipRoll_Right" pos="0 0 0" axis="1 0 0" range="-1.57 0.78" actuatorfrcrange="-160 160"/>
           <site name="BODY_25:RHip" type="sphere" size=".01" pos="0 0 0" rgba="1 0 0 1"/>
-          <geom mesh="hipRollRight_0" material="black" class="visual"/>
-          <geom mesh="hipRollRight_1" material="black" class="visual"/>
-          <geom mesh="hipRollRight_2" material="sliver" class="visual"/>
-          <geom mesh="hipRollRight_3" material="black" class="visual"/>
+          <geom name="hipRollRight_0" mesh="hipRollRight_0" material="black" class="visual"/>
+          <geom name="hipRollRight_1" mesh="hipRollRight_1" material="black" class="visual"/>
+          <geom name="hipRollRight_2" mesh="hipRollRight_2" material="sliver" class="visual"/>
+          <geom name="hipRollRight_3" mesh="hipRollRight_3" material="black" class="visual"/>
           <body name="thighRight" pos="0.044 0 -0.0525">
             <inertial pos="0.00332701 0.0111027 -0.13529" quat="0.734268 -0.0285841 0.0502267 0.676395" mass="6.64755"
               diaginertia="0.0630598 0.0571586 0.0145332"/>
             <joint name="hipYaw_Right" pos="0 0 0" axis="0 0 1" range="-0.78 0.78" actuatorfrcrange="-105 105"/>
-            <geom mesh="thighRight_0" material="pnd_logo" class="visual"/>
-            <geom mesh="thighRight_1" class="visual"/>
-            <geom mesh="thighRight_2" material="black" class="visual"/>
+            <geom name="thighRight_0" mesh="thighRight_0" material="pnd_logo" class="visual"/>
+            <geom name="thighRight_1" mesh="thighRight_1" class="visual"/>
+            <geom name="thighRight_2" mesh="thighRight_2" material="black" class="visual"/>
             <body name="shinRight" pos="0 0.0355 -0.369">
               <inertial pos="-0.00079979 -0.00097288 -0.146351" quat="0.750551 -0.00574198 -0.00281104 0.660781"
                 mass="2.20809" diaginertia="0.0198783 0.0197996 0.00136891"/>
               <joint name="kneePitch_Right" pos="0 0 0" axis="0 1 0" range="-0.09 2.4" actuatorfrcrange="-230 230"/>
               <site name="BODY_25:RKnee" type="sphere" size=".01" pos="0 0 0" rgba="1 0 0 1"/>
-              <geom mesh="shinRight_0" material="pnd_logo" class="visual"/>
-              <geom mesh="shinRight_1" class="visual"/>
-              <geom mesh="shinRight_2" material="black" class="visual"/>
-              <geom mesh="shinRight_3" material="black" class="visual"/>
-              <geom size="0.04 0.03 0.15" pos="0 0 -0.2" type="box" class="collision"/>
+              <geom name="shinRight_0" mesh="shinRight_0" material="pnd_logo" class="visual"/>
+              <geom name="shinRight_1" mesh="shinRight_1" class="visual"/>
+              <geom name="shinRight_2" mesh="shinRight_2" material="black" class="visual"/>
+              <geom name="shinRight_3" mesh="shinRight_3" material="black" class="visual"/>
+              <geom name="shinRight_collision_box" size="0.04 0.03 0.15" pos="0 0 -0.2" type="box" class="collision"/>
               <body name="anklePitchRight" pos="0 0 -0.37">
                 <inertial pos="0 0 0" mass="0.031" diaginertia="3.23e-06 3.23e-06 2.1e-06"/>
-                <!-- <joint name="anklePitch_Right" pos="0 0 0" axis="0 1 0" range="-1 0.35" actuatorfrcrange="-40 40"
-                  armature="0.001"/> -->
                 <site name="BODY_25:RAnkle" type="sphere" size=".01" pos="0 0 0" rgba="1 0 0 1"/>
-                <geom mesh="anklePitchRight" class="visual"/>
+                <geom name="anklePitchRight" mesh="anklePitchRight" class="visual"/>
                 <body name="toeRight">
                   <inertial pos="0.037003 2.151e-05 -0.0419756" quat="-0.00470409 0.67392 0.00290833 0.738784"
                     mass="0.4758" diaginertia="0.00159272 0.00152205 0.000274003"/>
-                  <!-- <joint name="ankleRoll_Right" pos="0 0 0" axis="1 0 0" range="-0.3491 0.3491"
-                    actuatorfrcrange="-12 12"/> -->
-                  <geom mesh="toeRight_0" material="pnd_logo" class="visual"/>
-                  <geom mesh="toeRight_1" material="pnd_logo" class="visual"/>
-                  <geom mesh="toeRight_2" class="visual"/>
-                  <geom mesh="toeRight_3" material="pnd_logo" class="visual"/>
+                  <geom name="toeRight_0" mesh="toeRight_0" material="pnd_logo" class="visual"/>
+                  <geom name="toeRight_1" mesh="toeRight_1" material="pnd_logo" class="visual"/>
+                  <geom name="toeRight_2" mesh="toeRight_2" class="visual"/>
+                  <geom name="toeRight_3" mesh="toeRight_3" material="pnd_logo" class="visual"/>
                   <geom name="toe1_right" size="0.015 0.11" pos="0.045 0.025 -0.049" quat="0.703845 0 0.710353 0"
                     type="cylinder" class="collision"/>
                   <geom name="toe2_right" size="0.015 0.11" pos="0.045 -0.025 -0.049" quat="0.703845 0 0.710353 0"
@@ -222,25 +215,25 @@
         <inertial pos="0.00212014 0.00212051 0.0399999" quat="0.923038 0.0138501 0.0334997 -0.382998" mass="2.18431"
           diaginertia="0.0049266 0.00489447 0.00200283"/>
         <joint name="waistRoll" pos="0 0 0" axis="1 0 0" range="-0.52 0.52" actuatorfrcrange="-110 110"/>
-        <geom mesh="waistRoll_0" material="black" class="visual"/>
-        <geom mesh="waistRoll_1" class="visual"/>
-        <geom mesh="waistRoll_2" class="visual"/>
+        <geom name="waistRoll_0" mesh="waistRoll_0" material="black" class="visual"/>
+        <geom name="waistRoll_1" mesh="waistRoll_1" class="visual"/>
+        <geom name="waistRoll_2" mesh="waistRoll_2" class="visual"/>
         <body name="waistPitch" pos="0 0 0.08">
           <inertial pos="-0.00066627 0.00070478 0.0250655" quat="0.490275 0.505791 -0.509543 0.494137" mass="0.4987"
             diaginertia="0.00144147 0.0013606 0.000609845"/>
           <joint name="waistPitch" pos="0 0 0" axis="0 1 0" range="-0.78 0.78" actuatorfrcrange="-110 110"/>
-          <geom mesh="waistPitch_0" material="black" class="visual"/>
-          <geom mesh="waistPitch_1" class="visual"/>
+          <geom name="waistPitch_0" mesh="waistPitch_0" material="black" class="visual"/>
+          <geom name="waistPitch_1" mesh="waistPitch_1" class="visual"/>
           <body name="torso" pos="0 0.0005 0.053">
             <inertial pos="0.00080019 -3.149e-05 0.183003" quat="0.999892 -0.000596029 -0.0147105 0.000333188"
               mass="13.286" diaginertia="0.199038 0.161154 0.0724599"/>
             <joint name="waistYaw" pos="0 0 0" axis="0 0 1" range="-0.78 0.78" actuatorfrcrange="-110 110"/>
-            <geom mesh="torso_0" material="pnd_logo" class="visual"/>
-            <geom mesh="torso_1" material="pnd_logo" class="visual"/>
-            <geom mesh="torso_2" class="visual"/>
-            <geom mesh="torso_3" class="visual"/>
-            <geom mesh="torso_4" material="black" class="visual"/>
-            <geom size="0.13" pos="0 0 0.15" class="collision"/>
+            <geom name="torso_0" mesh="torso_0" material="pnd_logo" class="visual"/>
+            <geom name="torso_1" mesh="torso_1" material="pnd_logo" class="visual"/>
+            <geom name="torso_2" mesh="torso_2" class="visual"/>
+            <geom name="torso_3" mesh="torso_3" class="visual"/>
+            <geom name="torso_4" mesh="torso_4" material="black" class="visual"/>
+            <geom name="torso_collision_sphere" size="0.13" pos="0 0 0.15" class="collision"/>
             <site name="BODY_25:LEye" type="sphere" size=".01" pos="0.1 0.026 0.5" rgba="1 1 0 1"/>
             <site name="BODY_25:REye" type="sphere" size=".01" pos="0.1 -0.026 0.5" rgba="1 0 1 1"/>
             <site name="BODY_25:Neck" type="sphere" size=".01" pos="0 0 0.272298" rgba="1 0 0 1"/>
@@ -248,39 +241,38 @@
               <inertial pos="-0.00150404 0.0268884 0.00010848" quat="-0.0108407 0.705644 0.0165332 0.70829"
                 mass="0.2031" diaginertia="0.000343856 0.000289125 0.000170019"/>
               <joint name="shoulderPitch_Left" pos="0 0 0" axis="0 1 0" range="-2.7 1" actuatorfrcrange="-65 65"/>
-              <geom mesh="shoulderPitchLeft" class="visual"/>
+              <geom name="shoulderPitchLeft" mesh="shoulderPitchLeft" class="visual"/>
               <body name="shoulderRollLeft" pos="0.0335 0.0435 0" quat="0.984807 -0.17365 0 0">
                 <inertial pos="-0.0286045 0.0110425 -0.0140531" quat="0.376737 -0.1477 0.30048 0.863693" mass="0.7248"
                   diaginertia="0.000958643 0.000867101 0.000403886"/>
                 <joint name="shoulderRoll_Left" pos="0 0 0" axis="1 0 0" range="-0.3 3.14" actuatorfrcrange="-65 65"/>
                 <site name="BODY_25:LShoulder" type="sphere" size=".01" pos="-0.0335 0 0" rgba="1 0 0 1"/>
-                <geom mesh="shoulderRollLeft_0" class="visual"/>
-                <geom mesh="shoulderRollLeft_1" class="visual"/>
-                <geom mesh="shoulderRollLeft_2" material="black" class="visual"/>
-                <geom mesh="shoulderRollLeft_3" class="visual"/>
-                <geom mesh="shoulderRollLeft_4" class="visual"/>
-                <geom size="0.035 0.05" pos="-0.03 0 0" quat="0.707105 0 0.707108 0" type="cylinder" class="collision"/>
+                <geom name="shoulderRollLeft_0" mesh="shoulderRollLeft_0" class="visual"/>
+                <geom name="shoulderRollLeft_1" mesh="shoulderRollLeft_1" class="visual"/>
+                <geom name="shoulderRollLeft_2" mesh="shoulderRollLeft_2" material="black" class="visual"/>
+                <geom name="shoulderRollLeft_3" mesh="shoulderRollLeft_3" class="visual"/>
+                <geom name="shoulderRollLeft_4" mesh="shoulderRollLeft_4" class="visual"/>
+                <geom name="shoulderRollLeft_collision_cyl" size="0.035 0.05" pos="-0.03 0 0" quat="0.707105 0 0.707108 0" type="cylinder" class="collision"/>
                 <body name="shoulderYawLeft" pos="-0.0335 0.034 -0.0585">
                   <inertial pos="-0.00069813 0.00102049 -0.0684231" quat="0.999758 -0.0173498 -0.010067 -0.00907623"
                     mass="0.6963" diaginertia="0.00317999 0.00310761 0.000390118"/>
                   <joint name="shoulderYaw_Left" pos="0 0 0" axis="0 0 1" range="-1.6 1.6" actuatorfrcrange="-65 65"/>
-                  <geom mesh="shoulderYawLeft_0" class="visual"/>
-                  <geom mesh="shoulderYawLeft_1" material="black" class="visual"/>
-                  <geom size="0.038 0.075" pos="0 0 -0.08" type="cylinder" class="collision"/>
+                  <geom name="shoulderYawLeft_0" mesh="shoulderYawLeft_0" class="visual"/>
+                  <geom name="shoulderYawLeft_1" mesh="shoulderYawLeft_1" material="black" class="visual"/>
+                  <geom name="shoulderYawLeft_collision_cyl" size="0.038 0.075" pos="0 0 -0.08" type="cylinder" class="collision"/>
                   <body name="elbowLeft" pos="0 -0.0285 -0.20415">
                     <inertial pos="-0.0216442 0.0277621 -0.0446964" quat="0.897923 0.0631943 -0.210786 -0.381195"
                       mass="0.854" diaginertia="0.000828975 0.000780354 0.000400291"/>
                     <joint name="elbow_Left" pos="0 0 0" axis="0 1 0" range="-2 0" actuatorfrcrange="-30 30"/>
                     <site name="BODY_25:LElbow" type="sphere" size=".01" pos="0 0.0285 0" rgba="1 0 0 1"/>
-                    <geom mesh="elbowLeft_0" class="visual"/>
-                    <geom mesh="elbowLeft_1" class="visual"/>
+                    <geom name="elbowLeft_0" mesh="elbowLeft_0" class="visual"/>
+                    <geom name="elbowLeft_1" mesh="elbowLeft_1" class="visual"/>
                     <body name="wristYawLeft" pos="-0.025 0.0285 -0.0729">
                       <inertial pos="1.826e-05 -0.00013856 -0.156089" quat="0.724287 0.000597867 -0.000753285 0.689498"
                         mass="0.7346" diaginertia="0.00772314 0.00772306 0.000299893"/>
-                      <!-- <joint name="wristYaw_Left" pos="0 0 0" axis="0 0 1" actuatorfrcrange="-6.4 6.4"/> -->
                       <site name="BODY_25:LWrist" type="sphere" size=".01" pos="0 0 -0.28" rgba="1 0 0 1"/>
-                      <geom mesh="wristYawLeft_0" material="black" class="visual"/>
-                      <geom mesh="wristYawLeft_1" class="visual"/>
+                      <geom name="wristYawLeft_0" mesh="wristYawLeft_0" material="black" class="visual"/>
+                      <geom name="wristYawLeft_1" mesh="wristYawLeft_1" class="visual"/>
                     </body>
                   </body>
                 </body>
@@ -290,39 +282,38 @@
               <inertial pos="-0.00150404 -0.0268723 0.00010766" quat="0.0103482 0.705652 -0.0161722 0.708298"
                 mass="0.2031" diaginertia="0.000343746 0.000289114 0.00016992"/>
               <joint name="shoulderPitch_Right" pos="0 0 0" axis="0 1 0" range="-2.7 1.1" actuatorfrcrange="-65 65"/>
-              <geom mesh="shoulderPitchRight" class="visual"/>
+              <geom name="shoulderPitchRight" mesh="shoulderPitchRight" class="visual"/>
               <body name="shoulderRollRight" pos="0.0335 -0.0435 0" quat="0.984807 0.17365 0 0">
                 <inertial pos="-0.0286045 -0.0110459 -0.0140499" quat="0.863671 0.30066 -0.147632 0.37667" mass="0.7248"
                   diaginertia="0.000958654 0.000867086 0.00040393"/>
                 <joint name="shoulderRoll_Right" pos="0 0 0" axis="1 0 0" range="-3.14 0.3" actuatorfrcrange="-65 65"/>
                 <site name="BODY_25:RShoulder" type="sphere" size=".01" pos="-0.0335 0 0" rgba="1 0 0 1"/>
-                <geom mesh="shoulderRollRight_0" class="visual"/>
-                <geom mesh="shoulderRollRight_1" material="black" class="visual"/>
-                <geom mesh="shoulderRollRight_2" class="visual"/>
-                <geom mesh="shoulderRollRight_3" class="visual"/>
-                <geom mesh="shoulderRollRight_4" class="visual"/>
-                <geom size="0.035 0.05" pos="-0.03 0 0" quat="0.707105 0 0.707108 0" type="cylinder" class="collision"/>
+                <geom name="shoulderRollRight_0" mesh="shoulderRollRight_0" class="visual"/>
+                <geom name="shoulderRollRight_1" mesh="shoulderRollRight_1" material="black" class="visual"/>
+                <geom name="shoulderRollRight_2" mesh="shoulderRollRight_2" class="visual"/>
+                <geom name="shoulderRollRight_3" mesh="shoulderRollRight_3" class="visual"/>
+                <geom name="shoulderRollRight_4" mesh="shoulderRollRight_4" class="visual"/>
+                <geom name="shoulderRollRight_collision_cyl" size="0.035 0.05" pos="-0.03 0 0" quat="0.707105 0 0.707108 0" type="cylinder" class="collision"/>
                 <body name="shoulderYawRight" pos="-0.0335 -0.034 -0.0585">
                   <inertial pos="-0.00089274 -0.00096643 -0.0698052" quat="0.999767 0.0172729 -0.0100354 0.00814411"
                     mass="0.6963" diaginertia="0.00304741 0.00298071 0.000413386"/>
                   <joint name="shoulderYaw_Right" pos="0 0 0" axis="0 0 1" range="-1.6 1.6" actuatorfrcrange="-65 65"/>
-                  <geom mesh="shoulderYawRight_0" material="black" class="visual"/>
-                  <geom mesh="shoulderYawRight_1" class="visual"/>
-                  <geom size="0.038 0.075" pos="0 0 -0.08" type="cylinder" class="collision"/>
+                  <geom name="shoulderYawRight_0" mesh="shoulderYawRight_0" material="black" class="visual"/>
+                  <geom name="shoulderYawRight_1" mesh="shoulderYawRight_1" class="visual"/>
+                  <geom name="shoulderYawRight_collision_cyl" size="0.038 0.075" pos="0 0 -0.08" type="cylinder" class="collision"/>
                   <body name="elbowRight" pos="0 0.0285 -0.20415">
                     <inertial pos="-0.0121233 -0.0262957 -0.026584" quat="0.913189 -0.0537938 -0.213066 0.343213"
                       mass="0.854" diaginertia="0.00116315 0.00108042 0.000405614"/>
                     <joint name="elbow_Right" pos="0 0 0" axis="0 1 0" range="-2 0" actuatorfrcrange="-30 30"/>
                     <site name="BODY_25:RElbow" type="sphere" size=".01" pos="0 -0.0285 0" rgba="1 0 0 1"/>
-                    <geom mesh="elbowRight_0" class="visual"/>
-                    <geom mesh="elbowRight_1" class="visual"/>
+                    <geom name="elbowRight_0" mesh="elbowRight_0" class="visual"/>
+                    <geom name="elbowRight_1" mesh="elbowRight_1" class="visual"/>
                     <body name="wristYawRight" pos="-0.025 -0.0285 -0.0729">
                       <inertial pos="1.64e-05 0.00018166 -0.177952" quat="0.698472 -0.000816832 0.000645819 0.715636"
                         mass="0.7346" diaginertia="0.00788006 0.00787989 0.000312547"/>
-                      <!-- <joint name="wristYaw_Right" pos="0 0 0" axis="0 0 1" actuatorfrcrange="-6.4 6.4"/> -->
                       <site name="BODY_25:RWrist" type="sphere" size=".01" pos="0 0 -0.28" rgba="1 0 0 1"/>
-                      <geom mesh="wristYawRight_0" material="black" class="visual"/>
-                      <geom mesh="wristYawRight_1" class="visual"/>
+                      <geom name="wristYawRight_0" mesh="wristYawRight_0" material="black" class="visual"/>
+                      <geom name="wristYawRight_1" mesh="wristYawRight_1" class="visual"/>
                     </body>
                   </body>
                 </body>
@@ -339,14 +330,10 @@
     <motor joint="hipRoll_Left" name="hipRoll_Left" ctrlrange="-160.0 160.0"/>
     <motor joint="hipYaw_Left" name="hipYaw_Left" ctrlrange="-105.0 105.0"/>
     <motor joint="kneePitch_Left" name="kneePitch_Left" ctrlrange="-230.0 230.0"/>
-    <!-- <motor joint="anklePitch_Left" name="anklePitch_Left" ctrlrange="-40.0 40.0"/>
-    <motor joint="ankleRoll_Left" name="ankleRoll_Left" ctrlrange="-12.0 12.0"/> -->
     <motor joint="hipPitch_Right" name="hipPitch_Right" ctrlrange="-230.0 230.0"/>
     <motor joint="hipRoll_Right" name="hipRoll_Right" ctrlrange="-160.0 160.0"/>
     <motor joint="hipYaw_Right" name="hipYaw_Right" ctrlrange="-105.0 105.0"/>
     <motor joint="kneePitch_Right" name="kneePitch_Right" ctrlrange="-230.0 230.0"/>
-    <!-- <motor joint="anklePitch_Right" name="anklePitch_Right" ctrlrange="-40.0 40.0"/>
-    <motor joint="ankleRoll_Right" name="ankleRoll_Right" ctrlrange="-12.0 12.0"/> -->
     <motor joint="waistRoll" name="waistRoll" ctrlrange="-110.0 110.0"/>
     <motor joint="waistPitch" name="waistPitch" ctrlrange="-110.0 110.0"/>
     <motor joint="waistYaw" name="waistYaw" ctrlrange="-110.0 110.0"/>
@@ -354,11 +341,9 @@
     <motor joint="shoulderRoll_Left" name="shoulderRoll_Left" ctrlrange="-65.0 65.0"/>
     <motor joint="shoulderYaw_Left" name="shoulderYaw_Left" ctrlrange="-65.0 65.0"/>
     <motor joint="elbow_Left" name="elbow_Left" ctrlrange="-30.0 30.0"/>
-    <!-- <motor joint="wristYaw_Left" name="wristYaw_Left" ctrlrange="-6.4 6.4"/> -->
     <motor joint="shoulderPitch_Right" name="shoulderPitch_Right" ctrlrange="-65.0 65.0"/>
     <motor joint="shoulderRoll_Right" name="shoulderRoll_Right" ctrlrange="-65.0 65.0"/>
     <motor joint="shoulderYaw_Right" name="shoulderYaw_Right" ctrlrange="-65.0 65.0"/>
     <motor joint="elbow_Right" name="elbow_Right" ctrlrange="-30.0 30.0"/>
-    <!-- <motor joint="wristYaw_Right" name="wristYaw_Right" ctrlrange="-6.4 6.4"/> -->
-  </actuator>
+    </actuator>
 </mujoco>
