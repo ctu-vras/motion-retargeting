@@ -39,22 +39,23 @@
         <light pos="-2 -2 2" dir="1 1 -1" directional="true" ambient="0.05 0.05 0.05" diffuse="0.2 0.2 0.2" specular="0.3 0.3 0.3" castshadow="false"/>
         
         <camera name="corner" pos="3 -3 3" fovy="20" mode="targetbody" target="mimo_location"/>
-        <camera name="top" pos="0 0 2" euler="0 0 90" mode="fixed"/>
+        <camera name="top" pos="0 0 1" euler="0 0 90" mode="fixed"/>
         <camera name="side1" pos="2 0 .5" euler="90 90 0" mode="fixed"/>
         <camera name="side2" pos="0 2 .5" euler="90 180 0" mode="fixed"/>
         <camera name="closeup" pos="0.25 -0.25 1" mode="targetbody" target="mimo_location"/>
 
-        <!-- 
+        <!-- The location and orientation of the base model can be set using this body -->
+		<body name="mimo_location" pos="0 0 .4" euler="0 0 0">
+			<freejoint name="mimo_orientation"/>
+			<include file="../../../libs/MIMo/mimoEnv/assets/mimo/MIMo_model.xml"></include> <!-- Import the actual model-->
+            <camera name="top_tracking" pos="1 0 0" euler="90 90 0"/>
+		</body>
+
+        <!--
         <geom name="transparent" size="2 2 .0001" type="plane"  material="mattransparent" pos="0 0 0" conaffinity="1"/>
         <geom name="floor" size="2 2 .01" type="plane"  material="matfloor" pos="0 0 -0.01" conaffinity="1"/>
         <geom name="rug" size=".5 .5 .0045" material="matrug" type="box" pos="0 0 -0.005" euler="0 0 0" conaffinity="1"/>
         -->
-    
-		<!-- The location and orientation of the base model can be set using this body -->
-		<body name="mimo_location" pos="0 0 .4" euler="0 0 0">
-			<freejoint name="mimo_orientation"/>
-			<include file="../../../libs/MIMo/mimoEnv/assets/mimo/MIMo_model.xml"></include> <!-- Import the actual model-->
-		</body>
-		
+        
     </worldbody>
 </mujoco>

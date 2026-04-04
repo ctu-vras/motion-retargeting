@@ -1,12 +1,7 @@
 #!/bin/bash
-# -----------------------------------------------------------
-# File: resize.sh
-# Description: Automates resizing of MIMo 
-# -----------------------------------------------------------
-
-CONFIG=${1:-data/example/config.yml}
 
 # Read config
+CONFIG=${1:-data/example/config.yml}
 DATA_DIR="$(dirname "$CONFIG")"
 INPUT_PATH=$(yq -r '.input_file' "$CONFIG")
 INPUT_CSV="$INPUT_PATH"
@@ -16,7 +11,7 @@ IGNORE_KPS=$(yq -r '.ignore_kps // []' "$CONFIG")
 START_FRAME=$(yq -r '.start_frame // 0' "$CONFIG")
 END_FRAME=$(yq -r '.end_frame // 0' "$CONFIG")
 
-
+# Create directories
 mkdir -p \
   "$DATA_DIR/calibration" \
   "$DATA_DIR/preprocessed" \
@@ -39,7 +34,6 @@ RETARGET=$(yq -r '.retarget' "$CONFIG" | tr '[:upper:]' '[:lower:]')
 SIMULATE=$(yq -r '.simulate' "$CONFIG" | tr '[:upper:]' '[:lower:]')
 VISUALIZE=$(yq -r '.visualize' "$CONFIG" | tr '[:upper:]' '[:lower:]')
 
-# --- Print current settings (for sanity) ---
 echo "Config: $CONFIG"
 echo "PREPROCESS=$PREPROCESS"
 echo "CALIBRATE=$CALIBRATE"

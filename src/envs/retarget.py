@@ -8,7 +8,7 @@ import mujoco
 from mimoEnv.envs.mimo_env import MIMoEnv
 from mimoActuation.muscle import MuscleModel
 import mimoEnv.utils as env_utils
-from .initialize import DARK_JOINTS
+from src.utils import DARK_JOINTS
 
 
 # ---------- Simulation environment ----------

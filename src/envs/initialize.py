@@ -8,38 +8,7 @@ import mujoco
 from mimoEnv.envs.mimo_env import MIMoEnv
 import mimoEnv.utils as env_utils
 
-# Define the default values for joints that should not be moved during retargeting.
-# e.g. the eys are set in the "dark vergence" state.
-DARK_JOINTS = {
-    "robot:left_eye_horizontal": -0.228,    # TODO find true value
-    "robot:right_eye_horizontal": -0.228,
-    "robot:left_fingers": -0.750,
-    "robot:right_fingers": -0.750,
-    "robot:left_foot1": -0.3,
-    "robot:left_foot3": -0.1,
-    "robot:right_foot1": -0.3,
-    "robot:right_foot3": -0.1,
-    "robot:left_eye_vertical": 0.0,
-    "robot:left_eye_torsional": 0.0,
-    "robot:right_eye_vertical": 0.0,
-    "robot:right_eye_torsional": 0.0,
-    "robot:left_hand1": 0.0,
-    "robot:left_hand2": 0.0,
-    "robot:left_hand3": 0.0,
-    "robot:right_hand1": 0.0,
-    "robot:right_hand2": 0.0,
-    "robot:right_hand3": 0.0,
-    "robot:left_foot2": 0.0,
-    "robot:right_foot2": 0.0,
-    "robot:left_toes": 0.0,
-    "robot:right_toes": 0.0,
-    "robot:hip_lean1": 0.0,
-    "robot:hip_rot1": 0.0,
-    "robot:hip_bend1": 0.0,
-    "robot:hip_lean2": 0.0,
-    "robot:hip_rot2": 0.0,
-    "robot:hip_bend2": 0.0,
-}
+
 
 # ---------- Simulation environment ----------
 

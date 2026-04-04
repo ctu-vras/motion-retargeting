@@ -8,34 +8,35 @@ import mujoco
 from mimoEnv.envs.mimo_env import MIMoEnv
 from mimoActuation.muscle import MuscleModel
 import mimoEnv.utils as env_utils
-from .initialize import DARK_JOINTS
+import src.utils as utils
+from src.utils import DARK_JOINTS
 
 
 TOUCH_PARAMS = {
     "scales": {
-        "left_toes": 0.10,
-        "right_toes": 0.10,
-        "left_foot": 0.15,
-        "right_foot": 0.15,
-        "left_lower_leg": 0.38,
-        "right_lower_leg": 0.38,
-        "left_upper_leg": 0.27,
-        "right_upper_leg": 0.27,
-        "hip": 0.25,
-        "lower_body": 0.25,
-        "upper_body": 0.30,
-        "chest": 0.30,
-        "head": 0.13,
-        "left_eye": 1.0,
-        "right_eye": 1.0,
-        "left_upper_arm": 0.24,
-        "right_upper_arm": 0.24,
-        "left_lower_arm": 0.24,
-        "right_lower_arm": 0.24,
-        "left_hand": 0.07,
-        "right_hand": 0.07,
-        "left_fingers": 0.02,
-        "right_fingers": 0.02,
+        "left_toes": 0.010,
+        "right_toes": 0.010,
+        "left_foot": 0.015,
+        "right_foot": 0.015,
+        "left_lower_leg": 0.038,
+        "right_lower_leg": 0.038,
+        "left_upper_leg": 0.027,
+        "right_upper_leg": 0.027,
+        "hip": 0.025,
+        "lower_body": 0.025,
+        "upper_body": 0.030,
+        "chest": 0.030,
+        "head": 0.013,
+        "left_eye": 0.1,
+        "right_eye": 0.1,
+        "left_upper_arm": 0.024,
+        "right_upper_arm": 0.024,
+        "left_lower_arm": 0.024,
+        "right_lower_arm": 0.024,
+        "left_hand": 0.007,
+        "right_hand": 0.007,
+        "left_fingers": 0.002,
+        "right_fingers": 0.002,
     },
     "touch_function": "force_vector",
     "response_function": "spread_linear",
@@ -79,7 +80,8 @@ PROPRIOCEPTION_PARAMS = {
 # ---------- Simulation environment ----------
 
 class MIMoSimulateEnv(MIMoEnv):
-    def __init__(self, scene):
+    def __init__(self, scene, touch_scale=10.):
+        TOUCH_PARAMS["scales"] = {k:v*touch_scale for k,v in TOUCH_PARAMS["scales"].items()}
         super().__init__(
             scene,
             age=None,
@@ -95,6 +97,10 @@ class MIMoSimulateEnv(MIMoEnv):
 
         for joint, value in DARK_JOINTS.items():
             env_utils.lock_joint(self.model, joint, joint_angle=value)
+
+        self.locked_info = {}
+        for name in DARK_JOINTS:
+            self.locked_info[name] = utils.joint_addr(self.model, name)
 
     def is_success(self, achieved_goal, desired_goal):
         return False
@@ -112,3 +118,13 @@ class MIMoSimulateEnv(MIMoEnv):
     def reset_model(self):
         self.set_state(self.reset_qpos, np.zeros_like(self.init_qvel))
         return self._get_obs()
+
+    def _step_callback(self):
+        # Force preset values every physics step
+        for name, target in DARK_JOINTS.items():
+            jtype, qpos_sl, qvel_sl = self.locked_info[name]
+            self.data.qpos[qpos_sl] = float(target)
+            self.data.qvel[qvel_sl] = 0.0
+
+        # Recompute derived quantities after clamping
+        mujoco.mj_forward(self.model, self.data)
