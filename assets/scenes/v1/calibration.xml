@@ -1,0 +1,44 @@
+<mujoco model="MIMo">
+
+    <compiler
+        inertiafromgeom="true"
+        angle="degree"
+        texturedir="../../../libs/MIMo/mimoEnv/assets/"
+        meshdir="../../../libs/MIMo/mimoEnv/assets/"
+    />
+
+    <option gravity="0 0 0" timestep="0.003" iterations="200" tolerance="1e-10" solver="Newton"/>
+    
+    <size nconmax="1000" njmax="5000" nstack="10000000"/>
+
+    <visual>
+        <map force="0.1" fogend="10" shadowclip="3"/>
+        <headlight active="0" />
+        <quality shadowsize="0"/>
+    </visual>
+	
+	<!-- Import everything except the kinematic tree -->
+	<include file="../../../libs/MIMo/mimoEnv/assets/mimo/MIMo_meta.xml"></include>
+
+    <worldbody>
+        <light pos="0 0 2" dir="0 0 -1" directional="true" ambient="0.2 0.2 0.2" diffuse="0.1 0.1 0.1" specular="0 0 0"/>
+        <light pos="2 2 2" dir="-1 -1 -1" directional="true" ambient="0.05 0.05 0.05" diffuse="0.2 0.2 0.2" specular="0.3 0.3 0.3" castshadow="false"/>
+        <light pos="2 -2 2" dir="-1 1 -1" directional="true" ambient="0.05 0.05 0.05" diffuse="0.2 0.2 0.2" specular="0.3 0.3 0.3" castshadow="false"/>
+        <light pos="-2 2 2" dir="1 -1 -1" directional="true" ambient="0.05 0.05 0.05" diffuse="0.2 0.2 0.2" specular="0.3 0.3 0.3" castshadow="false"/>
+        <light pos="-2 -2 2" dir="1 1 -1" directional="true" ambient="0.05 0.05 0.05" diffuse="0.2 0.2 0.2" specular="0.3 0.3 0.3" castshadow="false"/>
+        
+        <camera name="corner" pos="3 -3 3" fovy="20" mode="targetbody" target="mimo_location"/>
+        <camera name="top" pos="0 0 1" euler="0 0 90" mode="fixed"/>
+        <camera name="side1" pos="2 0 .5" euler="90 90 0" mode="fixed"/>
+        <camera name="side2" pos="0 2 .5" euler="90 180 0" mode="fixed"/>
+        <camera name="closeup" pos="0.25 -0.25 1" mode="targetbody" target="mimo_location"/>
+
+        <!-- The location and orientation of the base model can be set using this body -->
+		<body name="mimo_location" pos="0 0 .4" euler="0 0 0">
+			<freejoint name="mimo_orientation"/>
+			<include file="../../../libs/MIMo/mimoEnv/assets/mimo/MIMo_model.xml"></include> <!-- Import the actual model-->
+            <camera name="top_tracking" pos="1 0 0" euler="90 90 0"/>
+		</body>
+
+    </worldbody>
+</mujoco>
