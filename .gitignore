@@ -1,17 +1,14 @@
 # Project files
 test*
 test/*
+paper*
+paper/*
 data/*
 !data/__init__.py
-!data/example
 !data/example/__init__.py
 !data/example/config.yml
 !data/example/example.csv
-paper*
-paper/*
-assets/scenes/gurli*
 MUJOCO_LOG.TXT
-
 
 # Byte-compiled / optimized / DLL files
 __pycache__/

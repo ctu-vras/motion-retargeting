@@ -32,7 +32,6 @@ COMPUTE_SIZES=$(yq -r '.compute_sizes' "$CONFIG" | tr '[:upper:]' '[:lower:]')
 ADD_MOCAPS=$(yq -r '.add_mocaps' "$CONFIG" | tr '[:upper:]' '[:lower:]')
 RETARGET=$(yq -r '.retarget' "$CONFIG" | tr '[:upper:]' '[:lower:]')
 SIMULATE=$(yq -r '.simulate' "$CONFIG" | tr '[:upper:]' '[:lower:]')
-VISUALIZE=$(yq -r '.visualize' "$CONFIG" | tr '[:upper:]' '[:lower:]')
 
 echo "Config: $CONFIG"
 echo "PREPROCESS=$PREPROCESS"
@@ -46,8 +45,7 @@ echo "MIMO_VERSION=$MIMO_VERSION"
 echo "AGE=$AGE"
 echo "IGNORE_KPS=$IGNORE_KPS"
 
-# --- Pipeline stages ---
-
+# Pipeline
 if [[ "$PREPROCESS" == "true" || "$PREPROCESS" == 1 ]]; then
     echo "Preprocessing"
     python -m src.preprocess.to_body25 \
@@ -57,11 +55,6 @@ if [[ "$PREPROCESS" == "true" || "$PREPROCESS" == 1 ]]; then
         --start-frame "$START_FRAME" \
         --end-frame "$END_FRAME" \
         --config "$CONFIG" 
-
-    #python -m src.preprocess.smooth \
-    #    --input "$DATA_DIR/preprocessed/body25_standard.csv" \
-    #    --output "$DATA_DIR/preprocessed/body25_smooth.csv" \
-    #    --skeleton "$DATA_DIR/skeletons/standard.json" \
 
     python -m src.preprocess.to_mimo \
         --input "$DATA_DIR/preprocessed/body25_standard.csv" \
@@ -117,10 +110,4 @@ if [[ "$SIMULATE" == "true" || "$SIMULATE" == 1 ]]; then
         --output "$DATA_DIR/simulated"
 fi
 
-if [[ "$VISUALIZE" == "true" || "$VISUALIZE" == 1 ]]; then
-    echo "Visualizing"
-    python -m src.visualize.retargeting \
-        --data "$DATA_DIR/preprocessed/body25_standard.csv" \
-        --retargeted "$DATA_DIR/retargeted/keypoints.csv" \
-        --ignore_kps "$IGNORE_KPS"
-fi
+echo "Completed retargeting"

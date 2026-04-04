@@ -204,7 +204,7 @@ def process_sessions_to_many_hot(
         qpos_path = session_dir / qpos_relpath
 
         if not config_path.exists():
-            print(f"[WARN] {session_id}: no config.yml found, skipping.")
+            print(f"{session_id}: no config.yml found, skipping.")
             continue
 
         # Load config.yml
@@ -212,14 +212,14 @@ def process_sessions_to_many_hot(
             cfg = yaml.safe_load(f)
 
         if "input_file" not in cfg:
-            print(f"[WARN] {session_id}: 'input_file' missing in config.yml, skipping.")
+            print(f"{session_id}: 'input_file' missing in config.yml, skipping.")
             continue
 
         input_file = cfg["input_file"]
         points_path = Path(input_file)
 
         if not points_path.exists():
-            print(f"[WARN] {session_id}: points file '{points_path}' not found, skipping.")
+            print(f"{session_id}: points file '{points_path}' not found, skipping.")
             continue
 
         # Read points_cleared.csv and parse original frame indices
@@ -242,20 +242,20 @@ def process_sessions_to_many_hot(
             elif n_points == n_qpos + 1:
                 # Common case you observed: drop the extra frame from points_cleared
                 print(
-                    f"[INFO] {session_id}: points_cleared has one extra frame "
+                    f"{session_id}: points_cleared has one extra frame "
                     f"({n_points}) vs qpos ({n_qpos}) → trimming to match qpos."
                 )
                 orig_indices = orig_indices[:n_qpos]
             else:
                 print(
-                    f"[WARN] {session_id}: qpos frames ({n_qpos}) != "
+                    f"{session_id}: qpos frames ({n_qpos}) != "
                     f"points_cleared frames ({n_points}) by more than 1. "
                     f"Proceeding with min length."
                 )
                 n_min = min(n_qpos, n_points)
                 orig_indices = orig_indices[:n_min]
         else:
-            print(f"[WARN] {session_id}: qpos file not found at {qpos_path}, "
+            print(f"{session_id}: qpos file not found at {qpos_path}, "
                   f"labels will still be built but you can't align with qpos directly.")
 
         # Video name & annotations
@@ -263,7 +263,7 @@ def process_sessions_to_many_hot(
         df_video = find_annotations_for_video(df_ann, video_name).copy()
 
         if df_video.empty:
-            print(f"[WARN] {session_id}: no annotations found for '{video_name}' "
+            print(f"{session_id}: no annotations found for '{video_name}' "
                   f"(tried with and without .csv), skipping.")
             continue
 
@@ -277,7 +277,7 @@ def process_sessions_to_many_hot(
             print(f"[INFO] {session_id}: fps missing in annotations → using default fps=30.")
         else:
             if len(fps_values) > 1:
-                print(f"[WARN] {session_id}: multiple fps values {fps_values}, using the first.")
+                print(f"{session_id}: multiple fps values {fps_values}, using the first.")
             fps = float(fps_values[0])
 
         # Build labels aligned with retargeted timesteps

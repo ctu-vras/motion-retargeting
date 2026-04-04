@@ -6,11 +6,9 @@ import pandas as pd
 from tqdm import tqdm
 import mujoco
 from mujoco import viewer
-import imageio.v2 as imageio  # for GIF/MP4 writing
+import imageio.v2 as imageio
 
 from src.envs.retarget import MIMoRetargetEnv as Env
-
-# ---------- helpers (same naming as before) ----------
 
 def _build_mocap_index_map(model):
     name_to_idx = {}
@@ -22,7 +20,6 @@ def _build_mocap_index_map(model):
     return name_to_idx
 
 def _row_xyz(row, short_name: str):
-    # Accept "MidHip_x" or "BODY_25:MidHip_x"
     a = (row.get(f"{short_name}_x"), row.get(f"{short_name}_y"), row.get(f"{short_name}_z"))
     if a[0] is not None and a[1] is not None and a[2] is not None:
         return np.array([float(a[0]), float(a[1]), float(a[2])], dtype=float)
@@ -36,7 +33,7 @@ def _norm(v, eps=1e-12):
     return (v / (n + eps)).astype(float), n
 
 def _quat_from_axes(ex, ey, ez):
-    R = np.stack([ex, ey, ez], axis=1).astype(np.float64)  # columns are axes
+    R = np.stack([ex, ey, ez], axis=1).astype(np.float64)
     m9 = R.reshape(9).copy()
     q = np.zeros(4, dtype=np.float64)
     mujoco.mju_mat2Quat(q, m9)
@@ -78,25 +75,17 @@ def _quat_from_specs(row, name, specs):
     ey, _ = _norm(np.cross(ez, ex))
     return _quat_from_axes(ex, ey, ez)
 
-# ---------- driver + renderer ----------
-
 def retarget(
     scene_xml_path: str,
     csv_path: str,
-    out_path: str | None = None,      # None → on-screen passive viewer; else write GIF/MP4
+    out_path: str | None = None,     
     fps: float = 30.0,
     use_orientation: bool = True,
     ignore_kps: list[str] | None = None,
     steps_per_frame: int = 1,
     steps_init: int = 10,
-    realtime: bool = False,           # only used in viewer mode
+    realtime: bool = False,          
 ):
-    """
-    Drive welded+baked mocaps from a BODY_25 CSV and visualize.
-    - If out_path is None: opens a passive viewer and plays (call v.sync()).
-    - If out_path is not None: offscreen render to GIF/MP4 (requires imageio; MP4 needs imageio-ffmpeg).
-    """
-    # init env (mocaps already aligned from XML)
     env = Env(os.path.abspath(scene_xml_path))
     env.reset()
     model, data = env.model, env.data
@@ -112,7 +101,7 @@ def retarget(
             targets.append((short, midx))
     targets.sort()
     if not targets:
-        print("[warn] no mocap bodies with prefix 'mocap_' found.")
+        print("No mocap bodies with prefix 'mocap_' found.")
         env.close()
         return
 
@@ -121,7 +110,6 @@ def retarget(
     dt = 1.0 / float(max(1.0, fps))
     specs = _default_orientation_specs() if use_orientation else {}
 
-    # Find BODY_25 basenames that have x/y/z in the input (e.g., "MidHip", "LShoulder", …)
     _pat = re.compile(r'^(?:(?:BODY_25:)?)(?P<name>[^_]+)_(?P<axis>[xyz])$')
     _bases = {}
     for c in df.columns:
@@ -132,7 +120,6 @@ def retarget(
         _bases.setdefault(nm, set()).add(m.group("axis"))
     body25_names = sorted([nm for nm, axes in _bases.items() if {"x","y","z"}.issubset(axes)])
 
-    # Precompute site ids in the model (skip missing)
     site_ids = {}
     for nm in body25_names:
         full = f"BODY_25:{nm}"
@@ -143,8 +130,7 @@ def retarget(
             # site doesn't exist in this model; skip it at runtime
             pass
 
-    # Prepare collection
-    tracked_rows = []   # list of dicts → DataFrame at the end
+    tracked_rows = []
     tracked_qpos = np.zeros((len(df),len(data.qpos)))
 
     for row_idx, row in tqdm(df.iterrows()):
@@ -171,21 +157,18 @@ def retarget(
         qpos = data.qpos.copy()
                 
         
-        # Record BODY_25 site positions for this frame (post-step)
         row_out = {}
         for nm in body25_names:
-            # choose column names to match the input’s style
             colx = (f"{nm}_x")
             coly = (f"{nm}_y")
             colz = (f"{nm}_z")
 
             sid = site_ids.get(nm, None)
             if sid is None:
-                # site missing in this model → write NaNs
                 row_out[colx] = np.nan; row_out[coly] = np.nan; row_out[colz] = np.nan
                 continue
 
-            pos = data.site_xpos[sid]  # world position (3,)
+            pos = data.site_xpos[sid]
             row_out[colx] = float(pos[0]); row_out[coly] = float(pos[1]); row_out[colz] = float(pos[2])
 
         tracked_rows.append(row_out)
@@ -195,17 +178,14 @@ def retarget(
     tracked_df = pd.DataFrame(tracked_rows)
     tracked_df["time"] = df["time"].values
 
-    # (Optional) ensure column order matches input’s order for the shared keys
     ordered_cols = [c for c in df.columns if c in tracked_df.columns]
     remaining    = [c for c in tracked_df.columns if c not in ordered_cols]
     tracked_df = tracked_df[ordered_cols + remaining]
 
     os.makedirs(os.path.dirname(f"{out_path}/keypoints.csv"), exist_ok=True) 
     tracked_df.to_csv(f"{out_path}/keypoints.csv", index=False)
-    print(f"[OK] wrote tracked BODY_25 keypoints → {out_path}/keypoints.csv")
 
     np.savetxt(f"{out_path}/qpos.csv", tracked_qpos, delimiter=',')
-    print(f"[OK] stored tracked qpos → {out_path}/qpos.csv")
 
     env.close()
 
@@ -227,9 +207,9 @@ if __name__ == "__main__":
         csv_path=args.data,
         out_path=args.output,
         fps=args.fps,          
-        use_orientation=False,       # recommended for welded rigs
-        ignore_kps=None,            # e.g. ["LEar", "REar"] 
-        realtime=True,              # set True to pace wall-clock
-        steps_per_frame=args.steps_per_frame,          # raise (e.g. 2–5) if the sim is stiff
-        steps_init=args.steps_init,          # raise (e.g. 2–5) if the sim is stiff
+        use_orientation=False, 
+        ignore_kps=None,       
+        realtime=True,         
+        steps_per_frame=args.steps_per_frame,
+        steps_init=args.steps_init,          
     )

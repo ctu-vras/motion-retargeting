@@ -195,7 +195,6 @@ def fit_distance_to_geom_size(
 
     with open(out_json_path, "w", encoding="utf-8") as f:
         json.dump(results, f, indent=2)
-    print(f"[OK] wrote fit parameters → {out_json_path}")
 
 if __name__ == "__main__":
 
@@ -212,7 +211,7 @@ if __name__ == "__main__":
         scene_xml_path=args.scene,
         base_age=args.age,
         targets=TARGETS,
-        size_range=(1/args.range, args.range),      # relative to default MIMo of that age
+        size_range=(1/args.range, args.range),
         n_samples=args.samples,
         out_json_path=args.output,
     )

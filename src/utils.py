@@ -8,7 +8,6 @@ from typing import Dict, List, Tuple, Optional
 from mimoEnv.envs.mimo_env import MIMoEnv
 import mimoEnv.utils as env_utils
 
-
 # --- Define BDOY_25 keypoints ---
 BODY_25: List[str] = [
     "LEar", "REar", "LEye", "REye", "Nose", 
@@ -99,7 +98,7 @@ MIMO_GEOMS_TO_TOUCH_REGIONS: Dict[str, str] = {
 # Define the default values for joints that should not be moved during retargeting.
 # e.g. the eys are set in the "dark vergence" state.
 DARK_JOINTS = {
-    "robot:left_eye_horizontal": -0.228,    # TODO find true value
+    "robot:left_eye_horizontal": -0.228,    # TODO modify with age? 
     "robot:right_eye_horizontal": -0.228,
     "robot:left_fingers": -0.750,
     "robot:right_fingers": -0.750,
@@ -165,15 +164,12 @@ def geoms_for_body_id(model, body_id: int):
     return list(range(start, start + count))
 
 def child_bodies(model, root_body_id: int):
-    # If your env_utils returns a numpy array, coerce to plain ints
-    # Here we reimplement a safe version for clarity
     root = int(root_body_id)
     out = []
     stack = [root]
     while stack:
         b = stack.pop()
         # iterate over children in body_tree
-        # (MuJoCo stores parents in body_parentid)
         for i in range(model.nbody):
             if int(model.body_parentid[i]) == b:
                 out.append(i)
@@ -209,6 +205,8 @@ def view_touches(env, focus_body='hip', contact_with=None):
       (so MIMo moves in the image).
     - The "camera" is fixed: we always center relative to the initial
       focus_body position from the first call.
+    Adapted from BabyBench visualization code, see:
+      https://github.com/babybench/babybench2025_starter_kit
     """
 
     # --------------------------------------------------------------
@@ -245,7 +243,7 @@ def view_touches(env, focus_body='hip', contact_with=None):
             no_touch_mask = force_magnitude <= 1e-7
             touch_mask    = force_magnitude >  1e-7
 
-            # Body -> world transform at *current* time
+            # Body -> world transform
             body = env.data.body(body_id)
             R = body.xmat.reshape(3, 3)
             t = body.xpos.copy()
@@ -261,7 +259,7 @@ def view_touches(env, focus_body='hip', contact_with=None):
                 points_contact.append(touch_points)
                 contact_magnitudes.append(force_magnitude[touch_mask])
 
-    # Safely concatenate or create empty arrays
+    # Concatenate or create empty arrays
     if len(points_no_contact) > 0:
         points_gray = np.concatenate(points_no_contact, axis=0)
     else:
@@ -289,7 +287,6 @@ def view_touches(env, focus_body='hip', contact_with=None):
         sizes = norm_forces * (size_max - size_min) + size_min
         opacities = norm_forces * (opacity_max - opacity_min) + opacity_min
 
-        # (N, 4) RGBA
         red_colors = np.tile(np.array([1.0, 0.0, 0.0, 0.0]), (points_red.shape[0], 1))
         red_colors[:, 3] = opacities
     else:
@@ -297,7 +294,7 @@ def view_touches(env, focus_body='hip', contact_with=None):
         red_colors = None
 
     # --------------------------------------------------------------
-    # 4) Fixed camera center (initial focus_body position)
+    # 4) Camera center
     # --------------------------------------------------------------
     target_pos = env.touch._camera_center  # fixed across all frames
 
@@ -314,7 +311,7 @@ def view_touches(env, focus_body='hip', contact_with=None):
     # --------------------------------------------------------------
     fig = plt.figure(figsize=(6, 6), dpi=100)
     ax = fig.add_subplot(111, projection='3d')
-    ax.view_init(elev=90, azim=0)  # fixed top-down, world-aligned
+    ax.view_init(elev=90, azim=0)
 
     # Draw sensor points
     if points_gray.shape[0] > 0:
@@ -331,7 +328,7 @@ def view_touches(env, focus_body='hip', contact_with=None):
     ax.set_axis_off()
 
     # --------------------------------------------------------------
-    # 6) Optional: draw contact points, in same fixed camera frame
+    # 6) Draw contact points, in same fixed camera frame
     # --------------------------------------------------------------
     if contact_with is not None:
         contact_checks = []
@@ -355,7 +352,6 @@ def view_touches(env, focus_body='hip', contact_with=None):
 
     fig.canvas.draw()
 
-    # Read buffer *before* closing
     image_from_plot = np.frombuffer(fig.canvas.tostring_rgb(), dtype=np.uint8)
     image_from_plot = image_from_plot.reshape(
         fig.canvas.get_width_height()[::-1] + (3,)
@@ -363,7 +359,6 @@ def view_touches(env, focus_body='hip', contact_with=None):
 
     plt.close(fig)
 
-    # Crop (same as your original)
     image_from_plot = image_from_plot[160:160+240, 195:195+240, :]
 
     return image_from_plot

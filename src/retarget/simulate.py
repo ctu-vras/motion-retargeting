@@ -16,8 +16,6 @@ from libs.MIMo.mimoEnv import utils as env_utils
 from src.utils import MIMO_GEOMS_TO_TOUCH_REGIONS
 import src.utils as utils
 
-# ---------- driver + renderer ----------
-
 def simulate(
     scene_xml_path: str,
     csv_path: str,
@@ -26,23 +24,17 @@ def simulate(
     render_vision: bool = False,
     render_scene: bool = False,
 ):
-    """
-    """
-    # init env (mocaps already aligned from XML)
+
     env = Env(os.path.abspath(scene_xml_path), touch_scale=1.)
     env.reset()
-
-    # init renderer
     renderer = mujoco.Renderer(env.model, 500, 500)
 
-    # data
     df = pd.read_csv(csv_path)
 
-    # Prepare collection
-    tracked_rows = []   # list of dicts → DataFrame at the end
+    tracked_rows = []
 
     # Preliminaries to detect self-touches with hands
-    PROX_EPS = 0.00  # 1 cm “proximity” window
+    PROX_EPS = 0.00  # “proximity” window
     touch_regions = ['LeftLeg','RightLeg','LeftArm','RightArm','Torso','Head']
     region_to_idx = {r:i for i,r in enumerate(touch_regions)}
 
@@ -59,7 +51,6 @@ def simulate(
     for bid in mimo_bodies:
         mimo_geoms.update(utils.geoms_for_body_id(env.model, bid))
 
-    # Fast mapping: geom id -> region index
     geomid_to_regionidx = {}
     for gid in mimo_geoms:
         gname = mujoco.mj_id2name(env.model, mujoco.mjtObj.mjOBJ_GEOM, gid)
@@ -90,7 +81,6 @@ def simulate(
         
         env.data.qpos[:] = row
 
-        # raise margin for all hand & body geoms you care about
         for gid in list(right_hand_geoms) + list(left_hand_geoms) + list(mimo_geoms):
             env.model.geom_margin[int(gid)] = PROX_EPS
 
@@ -163,7 +153,6 @@ def simulate(
     np.savetxt(f"{out_path}/proprioception.csv", obs_proprioception, delimiter=',')
     np.savetxt(f"{out_path}/touch.csv", obs_touch, delimiter=',')
     np.savetxt(f"{out_path}/vestibular.csv", obs_vestibular, delimiter=',')
-    print(f"[OK] stored sensorimotor experiences → {out_path}")        
 
     env.close()
 

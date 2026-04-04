@@ -38,7 +38,6 @@ def _body25_names_from_data(data_path: str) -> set[str]:
     """
     df = pd.read_csv(data_path)
 
-    # FIXED: correct named group syntax (?P<axis>...)
     pattern = re.compile(r'^(?P<prefix>BODY_25:)?(?P<name>[^_]+)_(?P<axis>[xyz])$')
 
     bases: dict[tuple[str, str], set[str]] = {}
@@ -69,10 +68,6 @@ def _body25_names_from_data(data_path: str) -> set[str]:
 
 
 def _indent_xml(elem, level=0):
-    """
-    In-place pretty-print indentation for an ElementTree Element.
-    Adds newlines and spaces for readability.
-    """
     i = "\n" + level * "  "
     if len(elem):
         # not a leaf element
@@ -91,7 +86,7 @@ def wrap_body25_sites_with_proxy_bodies(path_in: str, path_out: str, prefix: str
     """
     Replace each <site name="BODY_25:..."> with:
       <body name="proxy_BODY_25:...\" pos=SITE_POS [euler/quat if present]>
-        <site ... pos="0 0 0" />   # same attributes as original, but local pose removed
+        <site ... pos="0 0 0" /> 
       </body>
 
     Returns the number of sites transformed.
@@ -100,7 +95,6 @@ def wrap_body25_sites_with_proxy_bodies(path_in: str, path_out: str, prefix: str
     root = tree.getroot()
 
     count = 0
-    # Collect first to avoid modifying while iterating
     candidates = [s for s in root.findall(".//site") if _get_attr(s, "name").startswith("BODY_25:")]
 
     for site in candidates:
@@ -136,7 +130,6 @@ def wrap_body25_sites_with_proxy_bodies(path_in: str, path_out: str, prefix: str
     
     _indent_xml(root)
     tree.write(path_out)
-    print(f"[OK] Wrapped {count} BODY_25 sites with proxy bodies → {path_out}")
     return count
 
 def _worldbody(root: ET.Element) -> ET.Element:
@@ -146,7 +139,6 @@ def _worldbody(root: ET.Element) -> ET.Element:
     return wb
 
 def _has_mocap(wb: ET.Element, name: str) -> bool:
-    # Avoid XPath with predicates; iterate instead.
     for b in wb.iter("body"):
         if b.get("name") == name and b.get("mocap") == "true":
             return True
@@ -161,7 +153,6 @@ def _has_weld(eq: ET.Element, b1: str, b2: str) -> bool:
 def _iter_proxy_bodies(root: ET.Element, proxy_prefix: str):
     """
     Yield <body> elements whose name starts with f"{proxy_prefix}BODY_25:".
-    We do this in Python to avoid XPath functions and colon/namespace issues.
     """
     target_prefix = f"{proxy_prefix}BODY_25:"
     for b in root.iter("body"):
@@ -183,8 +174,8 @@ def add_mocaps_for_proxy_sites(
 
     created = 0
     for proxy in _iter_proxy_bodies(root, proxy_prefix):
-        proxy_name = proxy.get("name")               # e.g., "proxy_BODY_25:MidHip"
-        body25     = proxy_name[len(proxy_prefix):]  # "BODY_25:MidHip"
+        proxy_name = proxy.get("name")               
+        body25     = proxy_name[len(proxy_prefix):]  
         mocap_name = f"{mocap_prefix}{body25}"
 
         if active_keypoints is not None and body25 not in active_keypoints:
@@ -207,7 +198,6 @@ def add_mocaps_for_proxy_sites(
 
     _indent_xml(root)
     tree.write(path_out)
-    print(f"[OK] Added {created} mocap bodies → {path_out}")
     return created
 
 def add_welds_proxy_to_mocap(
@@ -234,7 +224,6 @@ def add_welds_proxy_to_mocap(
 
         if not _has_mocap(wb, mocap_name):
             continue
-            #ET.SubElement(wb, "body", {"name": mocap_name, "mocap": "true", "pos": "0 0 0"})
 
         if _has_weld(eq, proxy_name, mocap_name):
             continue
@@ -257,7 +246,6 @@ def add_welds_proxy_to_mocap(
 
     _indent_xml(root)
     tree.write(path_out)
-    print(f"[OK] Added {created} welds → {path_out}")
     return created
 
 def add_all(
@@ -278,13 +266,10 @@ def add_all(
     # Add active keypoints as mocaps
     active_keypoints = _body25_names_from_data(data_path) if data_path else None
     if ignore_kps is not None:
-        print(f"[warn] Ignoring keypoints: {ignore_kps}")
+        print(f"Ignoring keypoints: {ignore_kps}")
         active_keypoints = [k for k in active_keypoints if k.split(':')[1] not in ignore_kps]
-    print(active_keypoints)
     add_mocaps_for_proxy_sites(path_out, path_out,proxy_prefix, mocap_prefix, initial_poses, active_keypoints)
-
     add_welds_proxy_to_mocap(path_out, path_out, proxy_prefix, mocap_prefix, solref, solimp)
-    print(f"[OK] Added proxy bodies, mocaps, and welds → {path_out}")
 
 
 if __name__ == "__main__":

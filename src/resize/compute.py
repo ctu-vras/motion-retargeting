@@ -12,7 +12,7 @@ from mimoGrowth.scene import delete_growth_scene
 def _extract_xyz(df: pd.DataFrame, kp_name: str) -> np.ndarray:
     """
     CSV columns should be like: <KP>_x, <KP>_y, <KP>_z.
-    kp_name can be "BODY_25:LElbow" or "LElbow" — we use the part after ':' if present.
+    kp_name can be "BODY_25:LElbow" or "LElbow".
     Returns (T,3) array with NaNs where unavailable.
     """
     base = kp_name.split(":", 1)[-1]
@@ -92,7 +92,6 @@ def compute_sizes_from_calibration(
 
     with open(output_path, 'w') as f:
         json.dump(json_safe_data, f, indent=4)
-    print(f"[OK] wrote target sizes → {output_path}")
 
     return custom_sizes
 

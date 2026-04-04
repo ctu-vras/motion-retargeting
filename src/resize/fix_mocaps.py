@@ -5,7 +5,6 @@ import mujoco
 
 from src.envs.growth import MIMoGrowthEnv
 
-# -------- pretty print (optional) --------
 def _indent_xml(elem, level=0):
     i = "\n" + level * "  "
     if len(elem):
@@ -19,7 +18,6 @@ def _indent_xml(elem, level=0):
         if level and (not elem.tail or not elem.tail.strip()):
             elem.tail = i
 
-# -------- small helpers --------
 def _quat_from_xmat9(xmat_like):
     """MuJoCo xmat (flat 9) -> quat [w,x,y,z]."""
     m9 = np.asarray(xmat_like, dtype=np.float64).reshape(9).copy()
@@ -48,9 +46,8 @@ def disable_collisions_for_mocaps(path_in: str, path_out: str, mocap_prefix="moc
                 g.set("contype","0"); g.set("conaffinity","0")
                 changed += 1
     _indent_xml(root); tree.write(path_out)
-    print(f"[OK] set non-colliding geoms on {changed} mocap geoms → {path_out}")
 
-# -------- main: bake mocap poses from ENV to XML --------
+
 def bake_mocaps_from_env(
     scene_xml_path: str,
     out_xml_path: str,
@@ -58,19 +55,8 @@ def bake_mocaps_from_env(
     mocap_prefix: str = "mocap_",
     add_visual_geom: bool = True,
 ) -> int:
-    """
-    1) Loads 'scene_xml_path' into a MIMoGrowthEnv and resets it (no stepping).
-    2) Reads world pose (xpos/xmat) of every proxy body whose name starts with
-       f"{proxy_prefix}BODY_25:" from env.data.
-    3) Opens the SAME XML file and sets/creates corresponding mocap bodies under
-       <worldbody> named f"{mocap_prefix}BODY_25:...".
-    4) Writes pos/quat attributes so welds start with ~zero error at load.
-
-    Returns: number of mocap bodies written (created or updated).
-    """
-    # --- 1) read live world poses from env ---
     env = MIMoGrowthEnv(os.path.abspath(scene_xml_path))
-    env.reset()                 # ensure mj_forward has run
+    env.reset()               
     model, data = env.model, env.data
 
     # Map body name -> id
@@ -92,10 +78,8 @@ def bake_mocaps_from_env(
     env.close()
 
     if not proxy_world:
-        print("[bake] No proxy bodies found; nothing to do.")
         return 0
 
-    # --- 2) open XML and write mocap poses ---
     tree = ET.parse(scene_xml_path)
     root = tree.getroot()
     wb = _worldbody(root)
@@ -118,7 +102,6 @@ def bake_mocaps_from_env(
 
     _indent_xml(root)
     tree.write(out_xml_path)
-    print(f"[OK] baked {written} mocap poses from ENV → {out_xml_path}")
     return written
 
 if __name__ == '__main__':

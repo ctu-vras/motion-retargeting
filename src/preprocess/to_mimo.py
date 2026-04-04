@@ -1,5 +1,4 @@
 #!/usr/bin/env python3
-# -*- coding: utf-8 -*-
 
 """
 Standardize BODY_25 keypoints in a CSV to MIMo size at a given age by scaling
@@ -10,14 +9,6 @@ so that ||Neck - MidHip|| matches the MIMo distance measured for that age.
 - Works with 2D (no *_z columns) or 3D (has *_z columns).
 - Default scale factor = (MIMo distance at age) / (median Neck-MidHip distance across valid frames).
 
-Usage:
-  python standardize_by_age_body25_csv.py \
-      --scene assets/scenes/v1/calibration.xml \
-      --age 7 \
-      --keypoints-in data/body25_in.csv \
-      --keypoints-out data/body25_out.csv \
-      --scale-mode global \
-      --pivot MidHip
 """
 
 import argparse
@@ -27,13 +18,10 @@ from typing import Dict, List, Tuple, Iterable
 import numpy as np
 import pandas as pd
 
-# Project-specific deps (same as your calibration flow)
 from src.envs.growth import MIMoGrowthEnv
 from mimoGrowth.growth import adjust_mimo_to_age
 from mimoGrowth.scene import delete_growth_scene
 
-
-# ------------------------ Core measurement ------------------------ #
 
 def measure_mimo_neck_midhip(scene_xml_path: str, age_months: float) -> float:
     """Measure MIMo ||Neck - MidHip|| (meters) at a given age."""
@@ -52,8 +40,6 @@ def measure_mimo_neck_midhip(scene_xml_path: str, age_months: float) -> float:
         delete_growth_scene(scene_path)
     return dist
 
-
-# ------------------------ CSV structure helpers ------------------------ #
 
 def detect_dim(columns: Iterable[str]) -> int:
     """Detect if keypoints are 2D (x,y) or 3D (x,y,z) by presence of 'Neck_z'."""
@@ -89,9 +75,6 @@ def put_vector_into_row(row: pd.Series, base: str, vec: np.ndarray) -> None:
     if vec.shape[0] == 3:
         row[f"{base}_z"] = vec[2]
 
-
-# ------------------------ Scaling logic ------------------------ #
-
 def compute_frame_distance(row: pd.Series, dim: int) -> float:
     """Compute per-frame ||Neck - MidHip||; returns np.nan if incomplete."""
     needed = [f"Neck_x", f"Neck_y", f"MidHip_x", f"MidHip_y"]
@@ -117,24 +100,19 @@ def compute_global_scale(df: pd.DataFrame, dim: int, target_dist: float) -> floa
 def scale_row_about_pivot(row: pd.Series, dim: int, scale: float, pivot_base: str,
                           bases: List[str]) -> pd.Series:
     """Scale all coordinate vectors in a row about the pivot point of that row."""
-    # --- check pivot availability (FIX: no any(...), use plain boolean logic) ---
     pivot_x = row.get(f"{pivot_base}_x", np.nan)
     pivot_y = row.get(f"{pivot_base}_y", np.nan)
     pivot_z = row.get(f"{pivot_base}_z", np.nan) if dim == 3 else None
 
     if pd.isna(pivot_x) or pd.isna(pivot_y) or (dim == 3 and pd.isna(pivot_z)):
-        # Pivot missing -> skip scaling for this row
         return row
 
-    # Build pivot vector
     if dim == 3:
         pivot = np.array([pivot_x, pivot_y, pivot_z], dtype=float)
     else:
         pivot = np.array([pivot_x, pivot_y], dtype=float)
 
-    # Scale each keypoint about the pivot
     for base in bases:
-        # Skip if any coord missing
         coords = [row.get(f"{base}_x", np.nan), row.get(f"{base}_y", np.nan)]
         if dim == 3:
             coords.append(row.get(f"{base}_z", np.nan))
@@ -208,22 +186,20 @@ def standardize_csv_to_age(
         raise ValueError("scale_mode must be 'global' or 'perframe'.")
 
 
-# ------------------------ CLI ------------------------ #
-
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--scene", required=True, type=str,
                     help="Path to base MJCF scene (e.g., assets/scenes/v1/calibration.xml)")
     ap.add_argument("--age", required=True, type=float,
-                    help="Infant/MIMo age in months (e.g., 7)")
+                    help="Infant age in months")
     ap.add_argument("--input", required=True, type=str,
-                    help="Input CSV with BODY_25 columns (e.g., .../body25_standard_short.csv)")
+                    help="Input CSV with BODY_25 columns")
     ap.add_argument("--output", required=True, type=str,
                     help="Output CSV path (same columns, scaled values)")
     ap.add_argument("--scale-mode", choices=["global", "perframe"], default="global",
-                    help="Global median-based scale (stable, default) or per-frame scale (jittery)")
+                    help="Global median-based scale (stable, default) or per-frame scale")
     ap.add_argument("--pivot", default="MidHip", type=str,
-                    help="Keypoint name used as scaling pivot (default: MidHip)")
+                    help="Keypoint name used as scaling pivot")
     args = ap.parse_args()
 
     target_dist, scale = standardize_csv_to_age(
@@ -234,13 +210,6 @@ def main():
         scale_mode=args.scale_mode,
         pivot=args.pivot,
     )
-
-    print(f"MIMo Neck<->MidHip at age {args.age:.2f} months: {target_dist:.6f} m")
-    if args.scale_mode == "global":
-        print(f"Applied global scale factor: {scale:.6f}")
-    else:
-        print("Applied per-frame scale factors (varied by frame).")
-
 
 if __name__ == "__main__":
     main()

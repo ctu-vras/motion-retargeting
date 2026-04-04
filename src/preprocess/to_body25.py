@@ -25,7 +25,7 @@ import yaml
 import os
 import json
 
-from ..utils import BODY_25, BODY_25_PAIRS, BODY_25_SKELETON
+from src.utils import BODY_25, BODY_25_PAIRS, BODY_25_SKELETON
 
 def _get_series(df: pd.DataFrame, name: Optional[str], T: int) -> np.ndarray:
     """Return a float array from df[name]; NaNs if name missing/None."""
@@ -36,7 +36,6 @@ def _get_series(df: pd.DataFrame, name: Optional[str], T: int) -> np.ndarray:
     # Coerce to float; non-numeric will become NaN
     return pd.to_numeric(df[name], errors="coerce").to_numpy(dtype=float)
 
-# Helper: rotation matrix that rotates vector a onto b
 def _rot_align(a: np.ndarray, b: np.ndarray, eps=1e-12) -> np.ndarray:
     """
     Returns a 3x3 rotation matrix R such that R @ a ≈ b.
@@ -56,8 +55,6 @@ def _rot_align(a: np.ndarray, b: np.ndarray, eps=1e-12) -> np.ndarray:
         # a and b are parallel or anti-parallel
         if c > 0.0:
             return np.eye(3)
-        # 180° rotation around any axis orthogonal to a
-        # Find an orthogonal vector
         ortho = np.array([1.0, 0.0, 0.0])
         if abs(a[0]) > 0.9:
             ortho = np.array([0.0, 1.0, 0.0])
@@ -90,7 +87,7 @@ def _canonicalize(df: pd.DataFrame,
       - If required reference coords are NaN in a frame, that frame is left unchanged.
 
     Returns:
-      A NEW DataFrame with transformed coordinates; original is not modified.
+      DataFrame with transformed coordinates.
     """
 
     # Make a copy to avoid mutating caller data
@@ -168,7 +165,7 @@ def _standardize(df: pd.DataFrame,
       - Compute the median distance between kp1 and kp2 over the *original* data.
       - For each frame:
           * Use directions from the original data for that frame.
-          * Place keypoints in a NEW dataframe so that:
+          * Place keypoints in a new dataframe so that:
               - The distance between kp1 and kp2 equals the median distance.
               - The orientation of the segment (from anchor) matches the original.
               - Anchors are taken from the standardized positions if they have
@@ -187,10 +184,8 @@ def _standardize(df: pd.DataFrame,
       - Does NOT touch non-coordinate columns (e.g. 'time').
       - Frames with missing data for a segment are skipped for that segment.
     """
-
-    # Work on a copy; original df is used as immutable reference.
     out = df.copy()
-    orig = df  # just a clearer alias
+    orig = df
 
     # Helper to check kp columns
     def _has_kp(kp: str) -> bool:
@@ -283,11 +278,6 @@ def _standardize(df: pd.DataFrame,
                     pm_o = p1o
                     move_kp = kp1
                 else:
-                    # anchor is a third point; move BOTH endpoints relative to it?
-                    # To keep semantics simple: we treat vector from anchor to each endpoint
-                    # independently and normalize each to maintain their original directions
-                    # scaled to match pairwise length only if possible.
-                    # But given your skeleton, anchor is always one of kp1/kp2.
                     continue
 
                 v = pm_o - pa_o
@@ -323,7 +313,7 @@ def _median_bone_lengths(df: pd.DataFrame, pairs: list[tuple[str, str]]) -> dict
 
         finite_rows = np.isfinite(A).all(axis=1) & np.isfinite(B).all(axis=1)
         if not finite_rows.any():
-            med[f"{a}-{b}"] = float("nan")   # no valid samples; no warning
+            med[f"{a}-{b}"] = float("nan") 
             continue
 
         d = np.linalg.norm(A[finite_rows] - B[finite_rows], axis=1)
@@ -353,11 +343,9 @@ def convert_to_body_25(input_name: str, config_yaml: str, output_name: str,
                        skeleton_dir: Optional[str] = None) -> None:
 
     
-    # Load config
     with open(config_yaml, "r") as f:
         cfg = yaml.safe_load(f) or {}
 
-    # Load CSV
     try:
         df = pd.read_csv(f'{input_name}')
     except FileNotFoundError:
@@ -454,7 +442,6 @@ def convert_to_body_25(input_name: str, config_yaml: str, output_name: str,
 
     out_df = pd.DataFrame(out_data, columns=out_cols)
     out_df.to_csv(f'{output_name}', index=False)
-    print(f"Saved BODY_25 file → {output_name}")
 
     if skeleton_dir:
         base = os.path.splitext(os.path.basename(output_name))[0]
@@ -463,7 +450,6 @@ def convert_to_body_25(input_name: str, config_yaml: str, output_name: str,
     # --- Canonicalize ---  # MidHip at [0,-1,0] and Neck at [0,0,0]
     canonical_df = _canonicalize(out_df)
     canonical_df.to_csv(f'{output_name[:-4]}_canonical.csv', index=False)
-    print(f"Saved canonical BODY_25 file → {output_name[:-4]}_canonical.csv")
 
     if skeleton_dir:
         base = os.path.splitext(os.path.basename(output_name))[0]
@@ -472,7 +458,6 @@ def convert_to_body_25(input_name: str, config_yaml: str, output_name: str,
     # --- Standardize ---   # All frames with equal distance between MidHip and Neck
     standard_df = _standardize(out_df)
     standard_df.to_csv(f'{output_name[:-4]}_standard.csv', index=False)
-    print(f"Saved standard BODY_25 file → {output_name[:-4]}_standard.csv")
 
     if skeleton_dir:
         base = os.path.splitext(os.path.basename(output_name))[0]

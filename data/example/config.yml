@@ -1,13 +1,13 @@
 data_dir: "data/example"  # name for the parent data folder
-input_file: "example.csv"  # csv with keypoints, must be in data_dir
+input_file: "data/example/example.csv"  # csv with keypoints
 
 # === Pipeline ===
 preprocess: true
-calibrate: true
+calibrate: false
 compute_sizes: true
 add_mocaps: true
 retarget: true
-visualize: true
+simulate: true
 
 # === MIMo ===
 mimo_version: "v1"   # "v1" (mitten hands) or "v2" (fingered hands - NOT IMPLEMENTED)
