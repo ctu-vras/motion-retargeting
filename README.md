@@ -131,12 +131,14 @@ motion-retargeting/
 If you use this code, please cite:
 
 ```bibtex
-@inproceedings{lopez2026simulating,
-  title = {Infant Spontaneous Movement Noise Improves Exploration in Deep RL},
-  author = author = {Francisco M. L'{o}pez and Hoshinori Kanazawa and Ondrej Fiala and Yakov Balashov and Valentin Marcel and Lukas Rustler and Miles Lenz and Dongmin Kim and Yasuo Kuniyoshi and Jochen Triesch and Matej Hoffmann},
-  year = {2026}
+@InProceedings{lopez2026simulating,
+  author    = {Lopez, F.M. and Kanazawa, H. and Fiala, O. and Balashov, Y. and Marcel, V. and Rustler, L. and Lenz, M. and Kim, D. and Kuniyoshi, Y. and Triesch, J. and Hoffmann, M.},
+  booktitle = {IEEE International Conference on Development and Learning (ICDL)},
+  title     = {Simulating Infant First-Person Sensorimotor Experience via Motion Retargeting from Babies to Humanoids},
+  year      = {2026},
 }
 ```
+Preprint available at [arxiv](https://arxiv.org/abs/2604.27583).
 
 ---
 
