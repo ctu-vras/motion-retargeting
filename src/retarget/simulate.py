@@ -1,37 +1,30 @@
 import os
-import re
-import time
 import numpy as np
 import pandas as pd
-import matplotlib.pyplot as plt
 from tqdm import tqdm
 import mujoco
-from mujoco import viewer
-import imageio.v2 as imageio 
 from PIL import Image
 
-
 from src.envs.simulate import MIMoSimulateEnv as Env
-from libs.MIMo.mimoEnv import utils as env_utils
 from src.utils import MIMO_GEOMS_TO_TOUCH_REGIONS
 import src.utils as utils
+
 
 def simulate(
     scene_xml_path: str,
     csv_path: str,
     out_path: str,
+    touch_scale: float = 1.0,
     render_touch: bool = False,
     render_vision: bool = False,
     render_scene: bool = False,
 ):
 
-    env = Env(os.path.abspath(scene_xml_path), touch_scale=1.)
+    env = Env(os.path.abspath(scene_xml_path), touch_scale=touch_scale)
     env.reset()
-    renderer = mujoco.Renderer(env.model, 500, 500)
+    renderer = mujoco.Renderer(env.model, 500, 500) if render_scene else None
 
-    df = pd.read_csv(csv_path)
-
-    tracked_rows = []
+    qpos_traj = np.loadtxt(csv_path, delimiter=",", ndmin=2)
 
     # Preliminaries to detect self-touches with hands
     PROX_EPS = 0.00  # “proximity” window
@@ -59,27 +52,26 @@ def simulate(
             geomid_to_regionidx[gid] = region_to_idx[region_name]
 
     # Output arrays (T x 6)
-    T = len(df)
+    T = len(qpos_traj)
     self_touch_right = np.zeros((T, len(touch_regions)), dtype=np.uint8)
     self_touch_left  = np.zeros((T, len(touch_regions)), dtype=np.uint8)
 
     obs = env._get_obs()
-    obs_proprioception = np.zeros((len(df),len(obs['observation'])))
-    obs_touch = np.zeros((len(df),len(obs['touch'])))
-    obs_vestibular = np.zeros((len(df),len(obs['vestibular'])))
+    obs_proprioception = np.zeros((T, len(obs['observation'])))
+    obs_touch = np.zeros((T, len(obs['touch'])))
+    obs_vestibular = np.zeros((T, len(obs['vestibular'])))
 
-    os.makedirs(os.path.dirname(out_path), exist_ok=True)
+    os.makedirs(out_path, exist_ok=True)
     if render_touch:
-        os.makedirs(os.path.dirname(f"{out_path}/touch/"), exist_ok=True)
+        os.makedirs(os.path.join(out_path, "touch"), exist_ok=True)
     if render_vision:
-        os.makedirs(os.path.dirname(f"{out_path}/vision_left/"), exist_ok=True)
-        os.makedirs(os.path.dirname(f"{out_path}/vision_right/"), exist_ok=True)
+        os.makedirs(os.path.join(out_path, "vision_left"), exist_ok=True)
+        os.makedirs(os.path.join(out_path, "vision_right"), exist_ok=True)
     if render_scene:
-        os.makedirs(os.path.dirname(f"{out_path}/rendered/"), exist_ok=True)
+        os.makedirs(os.path.join(out_path, "rendered"), exist_ok=True)
 
-    for row_idx, row in tqdm(df.iterrows()):
-        
-        env.data.qpos[:] = row
+    for row_idx, qpos_row in enumerate(tqdm(qpos_traj)):
+        env.data.qpos[:] = qpos_row
 
         for gid in list(right_hand_geoms) + list(left_hand_geoms) + list(mimo_geoms):
             env.model.geom_margin[int(gid)] = PROX_EPS
@@ -144,9 +136,9 @@ def simulate(
                     self_touch_left[row_idx, lidx] = 1
                     seen_region_left.add(lidx)
         
-    left_touches_df = pd.DataFrame(self_touch_left, columns=touch_regions, index=df.index)
-    right_touches_df = pd.DataFrame(self_touch_right, columns=touch_regions, index=df.index)
-    os.makedirs(os.path.dirname(out_path) or ".", exist_ok=True)
+    left_touches_df = pd.DataFrame(self_touch_left, columns=touch_regions)
+    right_touches_df = pd.DataFrame(self_touch_right, columns=touch_regions)
+    os.makedirs(out_path, exist_ok=True)
     left_touches_df.to_csv(f"{out_path}/contacts_left.csv", index=False)
     right_touches_df.to_csv(f"{out_path}/contacts_right.csv", index=False)
     

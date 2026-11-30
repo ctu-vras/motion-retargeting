@@ -33,7 +33,7 @@ def _median_distance(df: pd.DataFrame, kp_a: str, kp_b: str) -> float:
     B = _extract_xyz(df, kp_b)
     valid = np.isfinite(A).all(axis=1) & np.isfinite(B).all(axis=1)
     if not np.any(valid):
-        print(ValueError(f"No valid rows for distance between {kp_a} and {kp_b}."))
+        raise ValueError(f"No valid rows for distance between {kp_a} and {kp_b}.")
     d = np.linalg.norm(B[valid] - A[valid], axis=1)
     return float(np.nanmedian(d))
 
@@ -90,6 +90,7 @@ def compute_sizes_from_calibration(
         string_key = ":".join(map(str, key))
         json_safe_data[string_key] = value
 
+    os.makedirs(os.path.dirname(output_path) or ".", exist_ok=True)
     with open(output_path, 'w') as f:
         json.dump(json_safe_data, f, indent=4)
 
@@ -97,6 +98,7 @@ def compute_sizes_from_calibration(
 
 def resize_scene(base_age: float, scene_xml_path: str, custom_sizes: Dict[str, Any],
                  output_scene: str):
+    os.makedirs(os.path.dirname(output_scene) or ".", exist_ok=True)
     new_scene = adjust_mimo_to_age(
         base_age,
         os.path.abspath(scene_xml_path),

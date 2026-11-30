@@ -81,7 +81,8 @@ PROPRIOCEPTION_PARAMS = {
 
 class MIMoSimulateEnv(MIMoEnv):
     def __init__(self, scene, touch_scale=10.):
-        TOUCH_PARAMS["scales"] = {k:v*touch_scale for k,v in TOUCH_PARAMS["scales"].items()}
+        touch_params = copy.deepcopy(TOUCH_PARAMS)
+        touch_params["scales"] = {k: v * touch_scale for k, v in touch_params["scales"].items()}
         super().__init__(
             scene,
             age=None,
@@ -89,7 +90,7 @@ class MIMoSimulateEnv(MIMoEnv):
             sensory_delay=0,
             motor_delay=0,
             proprio_params=PROPRIOCEPTION_PARAMS,
-            touch_params=TOUCH_PARAMS,
+            touch_params=touch_params,
             vision_params=VISION_PARAMS,
             vestibular_params=VESTIBULAR_PARAMS
         )

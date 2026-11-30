@@ -1,12 +1,9 @@
 import os
 import re
-import time
 import numpy as np
 import pandas as pd
 from tqdm import tqdm
 import mujoco
-from mujoco import viewer
-import imageio.v2 as imageio
 
 from src.envs.retarget import MIMoRetargetEnv as Env
 
@@ -54,7 +51,7 @@ def _default_orientation_specs():
         "LAnkle":       {"primary": ("LKnee","LAnkle"),       "secondary": ("MidHip","Neck")},
         "RHip":         {"primary": ("RHip","RKnee"),         "secondary": ("LHip","RHip")},
         "RKnee":        {"primary": ("RKnee","RAnkle"),       "secondary": ("RHip","RKnee")},
-        "RAnkle":       {"primary": ("RKnee","RAnkle"),       "secondary": ("MidHip","MidShoulder")},
+        "RAnkle":       {"primary": ("RKnee","RAnkle"),       "secondary": ("MidHip","Neck")},
         "LEye":         {"primary": ("LEye","REye"),        "secondary": ("Neck","MidHip")},
         "REye":         {"primary": ("REye","LEye"),        "secondary": ("Neck","MidHip")},
     }
@@ -78,13 +75,12 @@ def _quat_from_specs(row, name, specs):
 def retarget(
     scene_xml_path: str,
     csv_path: str,
-    out_path: str | None = None,     
+    out_path: str | None = None,
     fps: float = 30.0,
     use_orientation: bool = True,
     ignore_kps: list[str] | None = None,
     steps_per_frame: int = 1,
     steps_init: int = 10,
-    realtime: bool = False,          
 ):
     env = Env(os.path.abspath(scene_xml_path))
     env.reset()
@@ -107,7 +103,6 @@ def retarget(
 
     # data
     df = pd.read_csv(csv_path)
-    dt = 1.0 / float(max(1.0, fps))
     specs = _default_orientation_specs() if use_orientation else {}
 
     _pat = re.compile(r'^(?:(?:BODY_25:)?)(?P<name>[^_]+)_(?P<axis>[xyz])$')
@@ -198,18 +193,18 @@ if __name__ == "__main__":
     ap.add_argument("--output", required=True, help="Path to store csvs")
     ap.add_argument("--ignore_kps", nargs="*", help="Names of keypoints to ignore.")
     ap.add_argument("--fps", type=float, default=30.0, help="Frames per second")
-    ap.add_argument("--steps_per_frame", type=int, default=10, help="How many physics steps per frame.")
-    ap.add_argument("--steps_init", type=int, default=100, help="How many physics steps at .")
+    ap.add_argument("--steps_per_frame", type=int, default=100, help="How many physics steps per frame.")
+    ap.add_argument("--steps_init", type=int, default=100, help="How many physics steps at initialization.")
+    ap.add_argument("--use_orientation", action="store_true", help="Enable orientation targets.")
     args = ap.parse_args()
 
     retarget(
         scene_xml_path=args.scene,
         csv_path=args.data,
         out_path=args.output,
-        fps=args.fps,          
-        use_orientation=False, 
-        ignore_kps=None,       
-        realtime=True,         
+        fps=args.fps,
+        use_orientation=args.use_orientation,
+        ignore_kps=args.ignore_kps,
         steps_per_frame=args.steps_per_frame,
-        steps_init=args.steps_init,          
+        steps_init=args.steps_init,
     )

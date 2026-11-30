@@ -25,9 +25,6 @@ def _clone_site_without_pose(site_el: ET.Element) -> ET.Element:
     if "quat"  in s.attrib: del s.attrib["quat"]
     return s
 
-import pandas as pd
-import re
-
 def _body25_names_from_data(data_path: str) -> set[str]:
     """
     Read a CSV of BODY_25 positions and return the set of names that have
@@ -265,9 +262,9 @@ def add_all(
 
     # Add active keypoints as mocaps
     active_keypoints = _body25_names_from_data(data_path) if data_path else None
-    if ignore_kps is not None:
+    if ignore_kps and active_keypoints is not None:
         print(f"Ignoring keypoints: {ignore_kps}")
-        active_keypoints = [k for k in active_keypoints if k.split(':')[1] not in ignore_kps]
+        active_keypoints = {k for k in active_keypoints if k.split(':')[1] not in ignore_kps}
     add_mocaps_for_proxy_sites(path_out, path_out,proxy_prefix, mocap_prefix, initial_poses, active_keypoints)
     add_welds_proxy_to_mocap(path_out, path_out, proxy_prefix, mocap_prefix, solref, solimp)
 
