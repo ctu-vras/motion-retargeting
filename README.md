@@ -53,7 +53,7 @@ pip install -r requirements.txt
 Run the example to test the code:
 
 ```bash
-bash retarget.sh data/example/config.yml
+python -m src.pipeline data/example/config.yml
 ```
 
 To use the retargeting pipeline on your own data, modify the `config.yml` file to match your data and run the script.
@@ -89,20 +89,15 @@ motion-retargeting/
 │   └── MIMo/
 │
 ├── src/
-│   ├── anotate/
+│   ├── annotate/
 │   │   └── contacts.py
 │   ├── envs/
 │   │   ├── growth.py
-│   │   ├── initialize.py
 │   │   ├── retarget.py
-│   │   └─ simulate.py
-│   │
-│   ├── evaluate/
-│   │   └── keypoints.py
+│   │   └── simulate.py
 │   │
 │   ├── preprocess/
-│   │   ├── to_body25.py
-│   │   └── to_mimo.py
+│   │   └── to_body25.py
 │   │
 │   ├── resize/
 │   │   ├── add_mocaps.py
@@ -115,13 +110,14 @@ motion-retargeting/
 │   │   └── simulate.py
 │   │
 │   ├── __init__.py
+│   ├── config.py
+│   ├── pipeline.py
 │   └── utils.py
 │
 ├── .gitignore
 ├── LICENSE
 ├── README.md
-├── requirements.txt
-└── retarget.sh
+└── requirements.txt
 ```
 
 ---

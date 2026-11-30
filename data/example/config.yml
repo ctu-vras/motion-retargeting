@@ -17,9 +17,8 @@ age: 6.0                      # age in months
 units_to_meters: 0.001        # factor to convert from input units to meters
 timestep: 3.33E-2             # in seconds, assumed constant throughout the data
 ignore_columns: []            # numeric indices of columns to ignore, starting from 0
-ignore rows: []               # numeric indices of rows to ignore, starting from 0
-drop_nan_rows: true           # if false, will interpolate NaN values with pre/next rows
-reference_frame: 0            # index of the reference time frame for resizing
+ignore_rows: []               # numeric indices of rows to ignore, starting from 0
+ignore_kps: []                # keypoint names to exclude from retargeting (e.g. ["Nose"])
 
 # === Direct mapping ===
 # Specify the names of the columns in the input CSV that contain the keypoint coordinates.
