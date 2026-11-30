@@ -1,12 +1,7 @@
 import json
-import io
-import copy
 import numpy as np
 import xml.etree.ElementTree as ET
-import mujoco
-import yaml
 import os
-import shutil
 import argparse
 from tqdm import tqdm
 
@@ -64,24 +59,6 @@ TARGETS = [
         "geoms": [("geom:left_lower_leg1",1),("geom:left_lower_leg2",1)],
     },
 ]
-
-# ---------- MJCF geom helpers ----------
-
-def _geom_size(geom_el: ET.Element, idx: int) -> float | None:
-    """Return target geom size"""
-    parts = [float(x) for x in geom_el.attrib["size"].split()]
-    return float(parts[idx])
-
-def _set_geom_axis_length(geom_el: ET.Element, new_len: float) -> None:
-    """
-    Set axial length to new_len
-    """
-    new_len = max(float(new_len), 1e-9)
-    parts = [float(x) for x in geom_el.attrib["size"].split()]
-    if len(parts) >= 2:
-        parts[1] = new_len / 2.0
-        geom_el.set("size", " ".join(f"{x:.8g}" for x in parts))
-
 
 # ---------- Core fitting routine ----------
 

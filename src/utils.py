@@ -1,9 +1,7 @@
-import pandas as pd
 import numpy as np
 import matplotlib.pyplot as plt
-import yaml
 import mujoco
-from typing import Dict, List, Tuple, Optional
+from typing import Dict, List, Tuple
 
 from mimoEnv.envs.mimo_env import MIMoEnv
 import mimoEnv.utils as env_utils
@@ -128,20 +126,7 @@ DARK_JOINTS = {
     "robot:hip_bend2": 0.0,
 }
 
-# ---------- IO helpers ----------
-
-def _load_csv(path: str) -> pd.DataFrame:
-    df = pd.read_csv(path)
-    # normalize column names (strip spaces)
-    df.columns = [c.strip() for c in df.columns]
-    return df
-
-def _load_yaml(path: str) -> dict:
-    with open(path, "r") as f:
-        return yaml.safe_load(f) or {}
-
-
-# ---------- MuJoCo boy and geom helpers ----------
+# ---------- MuJoCo body and geom helpers ----------
 
 def strict_body_id(model, name: str) -> int:
     bid = mujoco.mj_name2id(model, mujoco.mjtObj.mjOBJ_BODY, name)
