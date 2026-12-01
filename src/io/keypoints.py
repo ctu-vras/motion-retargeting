@@ -15,9 +15,11 @@ def _kp_pattern(prefix: str = "BODY_25:") -> re.Pattern[str]:
     return re.compile(rf"^{prefix_group}(?P<name>[^_]+)_(?P<axis>[xyz])$")
 
 
-def strip_prefix(name: str, prefix: str = "BODY_25:") -> str:
+def strip_prefix(name: str, prefix: str = "kp:") -> str:
     if prefix and name.startswith(prefix):
         return name[len(prefix):]
+    if ":" in name:
+        return name.split(":", 1)[-1]
     return name
 
 

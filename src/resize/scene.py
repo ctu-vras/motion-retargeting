@@ -16,6 +16,7 @@ import pandas as pd
 from mimoGrowth.growth import adjust_mimo_to_age
 from mimoGrowth.scene import delete_growth_scene
 from src.envs.growth import MIMoGrowthEnv
+from src.formats import FormatSpec
 from src.io.keypoints import active_keypoints_in_df, median_pair_distance
 
 
@@ -56,16 +57,93 @@ def _quat_from_xmat9(xmat_like: Any) -> np.ndarray:
     return q
 
 
+def _parse_vec(attr_val: Optional[str], length: int = 3) -> np.ndarray:
+    if not attr_val:
+        return np.zeros(length, dtype=float)
+    parts = [float(x) for x in attr_val.split()]
+    out = np.zeros(length, dtype=float)
+    out[: min(len(parts), length)] = parts[:length]
+    return out
+
+
+def _geom_size_vec3(geom_el: ET.Element) -> np.ndarray:
+    """Expand MuJoCo 1/2/3-element `size` into a 3D vector `[sx, sy, sz]`."""
+    parts = [float(x) for x in geom_el.attrib["size"].split()]
+    if len(parts) == 1:
+        return np.array([parts[0], parts[0], parts[0]], dtype=float)
+    if len(parts) == 2:
+        return np.array([parts[0], parts[0], parts[1]], dtype=float)
+    return np.array(parts[:3], dtype=float)
+
+
+def inject_format_sites(
+    root: ET.Element,
+    format_spec: FormatSpec,
+    strip_prefixes: Tuple[str, ...] = ("BODY_25:",),
+) -> int:
+    """Strip legacy keypoint sites and inject sites defined by `format_spec` into `root`."""
+    prefixes_to_strip = tuple(dict.fromkeys((*strip_prefixes, format_spec.site_prefix)))
+    for parent in root.iter():
+        for child in list(parent):
+            if child.tag == "site":
+                sname = child.attrib.get("name", "").strip()
+                if any(sname.startswith(pref) for pref in prefixes_to_strip if pref):
+                    parent.remove(child)
+
+    bodies = {b.attrib.get("name", ""): b for b in root.iter("body") if b.attrib.get("name")}
+    joints = {j.attrib.get("name", ""): j for j in root.iter("joint") if j.attrib.get("name")}
+    geoms = {g.attrib.get("name", ""): g for g in root.iter("geom") if g.attrib.get("name")}
+
+    added = 0
+    for kp, spec in format_spec.sites.items():
+        body_el = bodies.get(spec.body)
+        if body_el is None:
+            raise KeyError(f"Body '{spec.body}' for site '{kp}' not found in scene XML.")
+
+        pos = np.array(spec.offset, dtype=float)
+        if spec.ref_joint:
+            joint_el = joints.get(spec.ref_joint)
+            if joint_el is None:
+                raise KeyError(f"Reference joint '{spec.ref_joint}' for site '{kp}' not found.")
+            pos += _parse_vec(joint_el.attrib.get("pos"), 3)
+        if spec.ref_geom:
+            geom_el = geoms.get(spec.ref_geom)
+            if geom_el is None:
+                raise KeyError(f"Reference geom '{spec.ref_geom}' for site '{kp}' not found.")
+            pos += np.array(spec.geom_scale, dtype=float) * _geom_size_vec3(geom_el)
+
+        ET.SubElement(body_el, "site", {
+            "name": f"{format_spec.site_prefix}{kp}",
+            "type": "sphere",
+            "size": ".005",
+            "pos": " ".join(f"{x:.9g}" for x in pos),
+            "rgba": "0 0 0 1",
+        })
+        added += 1
+
+    return added
+
+
+def inject_format_sites_to_file(xml_path: str, format_spec: FormatSpec) -> int:
+    """Inject format-defined sites into an MJCF XML file in place."""
+    tree = ET.parse(xml_path)
+    root = tree.getroot()
+    count = inject_format_sites(root, format_spec)
+    _indent_xml(root)
+    tree.write(xml_path)
+    return count
+
+
 # ---------- Resizing ----------
 
 def compute_sizes_from_calibration(
     calibration_path: str,
-    body25_path: str,
+    keypoints_path: str,
     output_path: str,
-    site_prefix: str = "BODY_25:",
+    site_prefix: str = "kp:",
 ) -> Dict[Tuple[str, int], float]:
     """Compute target MIMo geom sizes from calibration fits and a keypoint CSV."""
-    df = pd.read_csv(body25_path)
+    df = pd.read_csv(keypoints_path)
     with open(calibration_path, "r", encoding="utf-8") as f:
         calibration = json.load(f)
 
@@ -98,8 +176,9 @@ def resize_scene(
     scene_xml_path: str,
     custom_sizes: Dict[Tuple[str, int], float],
     output_scene: str,
+    format_spec: Optional[FormatSpec] = None,
 ) -> None:
-    """Apply age and custom geom sizes to the base MIMo scene and save `output_scene`."""
+    """Apply age, custom geom sizes, and format sites to MIMo and save `output_scene`."""
     os.makedirs(os.path.dirname(output_scene) or ".", exist_ok=True)
     new_scene = adjust_mimo_to_age(
         base_age,
@@ -108,6 +187,8 @@ def resize_scene(
     )
     shutil.copyfile(new_scene, output_scene)
     delete_growth_scene(new_scene)
+    if format_spec is not None:
+        inject_format_sites_to_file(output_scene, format_spec)
 
 
 # ---------- Mocap & proxy constraint builder ----------

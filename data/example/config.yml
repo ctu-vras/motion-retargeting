@@ -1,5 +1,6 @@
 data_dir: "data/example"  # name for the parent data folder
 input_file: "data/example/example.csv"  # csv with keypoints
+format: "body25"  # format name in assets/formats/ or path to format YAML
 
 # === Pipeline ===
 preprocess: true

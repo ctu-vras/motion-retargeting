@@ -5,7 +5,8 @@ from tqdm import tqdm
 import mujoco
 
 from src.envs.retarget import MIMoRetargetEnv as Env
-from src.io.keypoints import extract_keypoint_names, row_xyz
+from src.formats import load_format
+from src.io.keypoints import extract_keypoint_names, row_xyz, strip_prefix
 
 def _build_mocap_index_map(model):
     name_to_idx = {}
@@ -27,33 +28,13 @@ def _quat_from_axes(ex, ey, ez):
     mujoco.mju_mat2Quat(q, m9)
     return q
 
-def _default_orientation_specs():
-    return {
-        "MidHip":       {"primary": ("MidHip","Neck"), "secondary": ("RShoulder","LShoulder")},
-        "Neck":  {"primary": ("MidHip","Neck"), "secondary": ("RShoulder","LShoulder")},
-        "LShoulder":    {"primary": ("LShoulder","LElbow"),   "secondary": ("LShoulder","RShoulder")},
-        "LElbow":       {"primary": ("LElbow","LWrist"),      "secondary": ("LShoulder","LElbow")},
-        "LWrist":       {"primary": ("LElbow","LWrist"),      "secondary": ("LShoulder","LElbow")},
-        "RShoulder":    {"primary": ("RShoulder","RElbow"),   "secondary": ("RShoulder","LShoulder")},
-        "RElbow":       {"primary": ("RElbow","RWrist"),      "secondary": ("RShoulder","RElbow")},
-        "RWrist":       {"primary": ("RElbow","RWrist"),      "secondary": ("RElbow","RShoulder")},
-        "LHip":         {"primary": ("LHip","LKnee"),         "secondary": ("RHip","LHip")},
-        "LKnee":        {"primary": ("LKnee","LAnkle"),       "secondary": ("LHip","LKnee")},
-        "LAnkle":       {"primary": ("LKnee","LAnkle"),       "secondary": ("MidHip","Neck")},
-        "RHip":         {"primary": ("RHip","RKnee"),         "secondary": ("LHip","RHip")},
-        "RKnee":        {"primary": ("RKnee","RAnkle"),       "secondary": ("RHip","RKnee")},
-        "RAnkle":       {"primary": ("RKnee","RAnkle"),       "secondary": ("MidHip","Neck")},
-        "LEye":         {"primary": ("LEye","REye"),        "secondary": ("Neck","MidHip")},
-        "REye":         {"primary": ("REye","LEye"),        "secondary": ("Neck","MidHip")},
-    }
-
-def _quat_from_specs(row, name, specs):
+def _quat_from_specs(row, name, specs, site_prefix: str = "kp:"):
     spec = specs.get(name)
     if spec is None:
         return None
     a, b = spec["primary"]; c, d = spec["secondary"]
-    pa = row_xyz(row, a); pb = row_xyz(row, b)
-    pc = row_xyz(row, c); pd = row_xyz(row, d)
+    pa = row_xyz(row, a, prefix=site_prefix); pb = row_xyz(row, b, prefix=site_prefix)
+    pc = row_xyz(row, c, prefix=site_prefix); pd = row_xyz(row, d, prefix=site_prefix)
     if not (np.isfinite(pa).all() and np.isfinite(pb).all() and np.isfinite(pc).all() and np.isfinite(pd).all()):
         return None
     ex, n1 = _norm(pb - pa); sec, n2 = _norm(pd - pc)
@@ -67,6 +48,8 @@ def retarget(
     scene_xml_path: str,
     csv_path: str,
     out_path: str | None = None,
+    site_prefix: str = "kp:",
+    orientation_specs: dict | None = None,
     fps: float = 30.0,
     use_orientation: bool = True,
     ignore_kps: list[str] | None = None,
@@ -83,7 +66,7 @@ def retarget(
     for mname, midx in mocap_name_to_idx.items():
         if not mname.startswith("mocap_"):
             continue
-        short = mname.split("BODY_25:")[-1]
+        short = strip_prefix(mname[len("mocap_"):], prefix=site_prefix)
         if (ignore_kps is None) or (short not in ignore_kps):
             targets.append((short, midx))
     targets.sort()
@@ -94,30 +77,27 @@ def retarget(
 
     # data
     df = pd.read_csv(csv_path)
-    specs = _default_orientation_specs() if use_orientation else {}
+    specs = (orientation_specs or {}) if use_orientation else {}
 
-    body25_names = extract_keypoint_names(df.columns, prefix="BODY_25:")
+    kp_names = extract_keypoint_names(df.columns, prefix=site_prefix)
 
     site_ids = {}
-    for nm in body25_names:
-        full = f"BODY_25:{nm}"
-        try:
-            sid = mujoco.mj_name2id(model, mujoco.mjtObj.mjOBJ_SITE, full)
+    for nm in kp_names:
+        full = f"{site_prefix}{nm}"
+        sid = mujoco.mj_name2id(model, mujoco.mjtObj.mjOBJ_SITE, full)
+        if sid >= 0:
             site_ids[nm] = sid
-        except Exception:
-            # site doesn't exist in this model; skip it at runtime
-            pass
 
     tracked_rows = []
     tracked_qpos = np.zeros((len(df),len(data.qpos)))
 
     for row_idx, row in tqdm(df.iterrows()):
         for short, midx in targets:
-            p = row_xyz(row, short)
+            p = row_xyz(row, short, prefix=site_prefix)
             if np.isfinite(p).all():
                 data.mocap_pos[midx] = p
             if use_orientation:
-                q = _quat_from_specs(row, short, specs)
+                q = _quat_from_specs(row, short, specs, site_prefix=site_prefix)
                 if q is not None:
                     data.mocap_quat[midx] = q
 
@@ -136,7 +116,7 @@ def retarget(
                 
         
         row_out = {}
-        for nm in body25_names:
+        for nm in kp_names:
             colx = (f"{nm}_x")
             coly = (f"{nm}_y")
             colz = (f"{nm}_z")
@@ -176,15 +156,19 @@ if __name__ == "__main__":
     ap.add_argument("--output", required=True, help="Path to store csvs")
     ap.add_argument("--ignore_kps", nargs="*", help="Names of keypoints to ignore.")
     ap.add_argument("--fps", type=float, default=30.0, help="Frames per second")
+    ap.add_argument("--format", default="body25", help="Keypoint format name or YAML path.")
     ap.add_argument("--steps_per_frame", type=int, default=100, help="How many physics steps per frame.")
     ap.add_argument("--steps_init", type=int, default=100, help="How many physics steps at initialization.")
     ap.add_argument("--use_orientation", action="store_true", help="Enable orientation targets.")
     args = ap.parse_args()
 
+    fmt = load_format(args.format)
     retarget(
         scene_xml_path=args.scene,
         csv_path=args.data,
         out_path=args.output,
+        site_prefix=fmt.site_prefix,
+        orientation_specs=fmt.orientation_specs,
         fps=args.fps,
         use_orientation=args.use_orientation,
         ignore_kps=args.ignore_kps,

@@ -5,6 +5,8 @@ from pathlib import Path
 from typing import Any, Dict, List, Optional
 import yaml
 
+from src.formats import FormatSpec, load_format
+
 
 @dataclass
 class PipelineConfig:
@@ -13,6 +15,8 @@ class PipelineConfig:
     input_file: Path
     data_dir: Path
     calibration_file: Path
+    format: str
+    format_spec: FormatSpec
 
     # Stage toggles
     preprocess: bool = True
@@ -53,12 +57,12 @@ class PipelineConfig:
         return Path("assets") / "scenes" / self.mimo_version / "calibration.xml"
 
     @property
-    def body25_csv(self) -> Path:
-        return self.data_dir / "preprocessed" / "body25.csv"
+    def keypoints_csv(self) -> Path:
+        return self.data_dir / "preprocessed" / "keypoints.csv"
 
     @property
-    def body25_standard_csv(self) -> Path:
-        return self.data_dir / "preprocessed" / "body25_standard.csv"
+    def keypoints_standard_csv(self) -> Path:
+        return self.data_dir / "preprocessed" / "keypoints_standard.csv"
 
     @property
     def skeletons_dir(self) -> Path:
@@ -124,12 +128,17 @@ def load_config(config_path: str | Path) -> PipelineConfig:
     else:
         calibration_file = Path("assets") / "calibration" / f"{mimo_version}.json"
 
+    format_ref = str(raw.get("format") or "body25")
+    format_spec = load_format(format_ref)
+
     ignore_rows = raw.get("ignore_rows", raw.get("ignore rows", [])) or []
 
     return PipelineConfig(
         input_file=Path(raw["input_file"]),
         data_dir=data_dir,
         calibration_file=calibration_file,
+        format=format_ref,
+        format_spec=format_spec,
         preprocess=bool(raw.get("preprocess", True)),
         calibrate=calibrate,
         compute_sizes=bool(raw.get("compute_sizes", True)),

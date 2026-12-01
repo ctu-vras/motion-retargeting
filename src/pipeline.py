@@ -20,8 +20,8 @@ def _ensure_paths_on_path() -> None:
 _ensure_paths_on_path()
 
 from src.config import PipelineConfig, load_config  # noqa: E402
-from src.preprocess.to_body25 import convert_to_body_25  # noqa: E402
-from src.resize.calibration import TARGETS, fit_distance_to_geom_size  # noqa: E402
+from src.preprocess.keypoints import preprocess_keypoints  # noqa: E402
+from src.resize.calibration import fit_distance_to_geom_size  # noqa: E402
 from src.resize.scene import (  # noqa: E402
     build_retarget_scene,
     compute_sizes_from_calibration,
@@ -33,19 +33,20 @@ from src.retarget.simulate import simulate  # noqa: E402
 
 def run_pipeline(cfg: PipelineConfig) -> None:
     """Execute the configured retargeting pipeline stages."""
+    fmt = cfg.format_spec
     print(
-        f"Running pipeline (data_dir={cfg.data_dir}, version={cfg.mimo_version}, "
-        f"age={cfg.age}, ignore_kps={cfg.ignore_kps})"
+        f"Running pipeline (data_dir={cfg.data_dir}, format={fmt.name}, "
+        f"version={cfg.mimo_version}, age={cfg.age}, ignore_kps={cfg.ignore_kps})"
     )
 
     if cfg.preprocess:
         print("[1/6] Preprocessing keypoints...")
-        cfg.body25_csv.parent.mkdir(parents=True, exist_ok=True)
+        cfg.keypoints_csv.parent.mkdir(parents=True, exist_ok=True)
         cfg.skeletons_dir.mkdir(parents=True, exist_ok=True)
-        convert_to_body_25(
+        preprocess_keypoints(
             input_name=str(cfg.input_file),
             config=cfg,
-            output_name=str(cfg.body25_csv),
+            output_name=str(cfg.keypoints_csv),
             start_frame=cfg.start_frame,
             end_frame=cfg.end_frame,
             skeleton_dir=str(cfg.skeletons_dir),
@@ -57,7 +58,7 @@ def run_pipeline(cfg: PipelineConfig) -> None:
         fit_distance_to_geom_size(
             scene_xml_path=str(cfg.base_scene_xml),
             base_age=cfg.age,
-            targets=TARGETS,
+            format_spec=fmt,
             size_range=(0.5, 2.0),
             n_samples=5,
             out_json_path=str(cfg.calibration_file),
@@ -69,14 +70,16 @@ def run_pipeline(cfg: PipelineConfig) -> None:
         cfg.resized_scene_xml.parent.mkdir(parents=True, exist_ok=True)
         custom_sizes = compute_sizes_from_calibration(
             calibration_path=str(cfg.calibration_file),
-            body25_path=str(cfg.body25_standard_csv),
+            keypoints_path=str(cfg.keypoints_standard_csv),
             output_path=str(cfg.sizes_json),
+            site_prefix=fmt.site_prefix,
         )
         resize_scene(
             base_age=cfg.age,
             scene_xml_path=str(cfg.base_scene_xml),
             custom_sizes=custom_sizes,
             output_scene=str(cfg.resized_scene_xml),
+            format_spec=fmt,
         )
 
     if cfg.add_mocaps:
@@ -85,8 +88,9 @@ def run_pipeline(cfg: PipelineConfig) -> None:
         build_retarget_scene(
             resized_scene_path=str(cfg.resized_scene_xml),
             output_scene_path=str(cfg.final_scene_xml),
-            data_path=str(cfg.body25_standard_csv),
+            data_path=str(cfg.keypoints_standard_csv),
             ignore_kps=cfg.ignore_kps,
+            site_prefix=fmt.site_prefix,
             solref="0.001 1",
             solimp="0.99 0.995 0.0001",
         )
@@ -97,8 +101,10 @@ def run_pipeline(cfg: PipelineConfig) -> None:
         fps = 1.0 / cfg.timestep if cfg.timestep > 0 else 30.0
         retarget(
             scene_xml_path=str(cfg.final_scene_xml),
-            csv_path=str(cfg.body25_standard_csv),
+            csv_path=str(cfg.keypoints_standard_csv),
             out_path=str(cfg.retargeted_dir),
+            site_prefix=fmt.site_prefix,
+            orientation_specs=fmt.orientation_specs,
             fps=fps,
             use_orientation=cfg.use_orientation,
             ignore_kps=cfg.ignore_kps,
