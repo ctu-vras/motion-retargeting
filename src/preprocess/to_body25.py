@@ -22,6 +22,7 @@ import pandas as pd
 import yaml
 
 from src.config import PipelineConfig, load_config
+from src.io.keypoints import median_pair_distance
 from src.utils import BODY_25, BODY_25_PAIRS, BODY_25_SKELETON
 
 
@@ -172,32 +173,11 @@ def _standardize(df: pd.DataFrame,
     return out
 
 def _median_bone_lengths(df: pd.DataFrame, pairs: list[tuple[str, str]]) -> dict:
-    """
-    Compute median distances for each (A,B) pair across all frames, NaN-robust.
-    Only uses rows where all needed columns are finite. If no valid rows, stores NaN.
-    """
-    med = {}
-    for a, b in pairs:
-        cols_a = [f"{a}_x", f"{a}_y", f"{a}_z"]
-        cols_b = [f"{b}_x", f"{b}_y", f"{b}_z"]
-        if not all(c in df.columns for c in (cols_a + cols_b)):
-            med[f"{a}-{b}"] = float("nan")
-            continue
-
-        A = df[cols_a].to_numpy(float, copy=False)
-        B = df[cols_b].to_numpy(float, copy=False)
-
-        finite_rows = np.isfinite(A).all(axis=1) & np.isfinite(B).all(axis=1)
-        if not finite_rows.any():
-            med[f"{a}-{b}"] = float("nan") 
-            continue
-
-        d = np.linalg.norm(A[finite_rows] - B[finite_rows], axis=1)
-        if d.size == 0:
-            med[f"{a}-{b}"] = float("nan")
-        else:
-            med[f"{a}-{b}"] = float(np.median(d))
-    return med
+    """Compute median distances for each (A, B) pair across all frames, NaN-robust."""
+    return {
+        f"{a}-{b}": median_pair_distance(df, a, b, strict=False)
+        for a, b in pairs
+    }
 
 def _save_skeleton_json(df: pd.DataFrame, out_path: str, pairs: list[tuple[str, str]], units: str = "meters"):
     bones = _median_bone_lengths(df, pairs)

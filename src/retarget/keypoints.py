@@ -1,11 +1,11 @@
 import os
-import re
 import numpy as np
 import pandas as pd
 from tqdm import tqdm
 import mujoco
 
 from src.envs.retarget import MIMoRetargetEnv as Env
+from src.io.keypoints import extract_keypoint_names, row_xyz
 
 def _build_mocap_index_map(model):
     name_to_idx = {}
@@ -15,15 +15,6 @@ def _build_mocap_index_map(model):
             name = mujoco.mj_id2name(model, mujoco.mjtObj.mjOBJ_BODY, bid)
             name_to_idx[name] = int(midx)
     return name_to_idx
-
-def _row_xyz(row, short_name: str):
-    a = (row.get(f"{short_name}_x"), row.get(f"{short_name}_y"), row.get(f"{short_name}_z"))
-    if a[0] is not None and a[1] is not None and a[2] is not None:
-        return np.array([float(a[0]), float(a[1]), float(a[2])], dtype=float)
-    b = (row.get(f"BODY_25:{short_name}_x"), row.get(f"BODY_25:{short_name}_y"), row.get(f"BODY_25:{short_name}_z"))
-    if b[0] is not None and b[1] is not None and b[2] is not None:
-        return np.array([float(b[0]), float(b[1]), float(b[2])], dtype=float)
-    return np.array([np.nan, np.nan, np.nan], dtype=float)
 
 def _norm(v, eps=1e-12):
     n = float(np.linalg.norm(v))
@@ -61,8 +52,8 @@ def _quat_from_specs(row, name, specs):
     if spec is None:
         return None
     a, b = spec["primary"]; c, d = spec["secondary"]
-    pa = _row_xyz(row, a); pb = _row_xyz(row, b)
-    pc = _row_xyz(row, c); pd = _row_xyz(row, d)
+    pa = row_xyz(row, a); pb = row_xyz(row, b)
+    pc = row_xyz(row, c); pd = row_xyz(row, d)
     if not (np.isfinite(pa).all() and np.isfinite(pb).all() and np.isfinite(pc).all() and np.isfinite(pd).all()):
         return None
     ex, n1 = _norm(pb - pa); sec, n2 = _norm(pd - pc)
@@ -105,15 +96,7 @@ def retarget(
     df = pd.read_csv(csv_path)
     specs = _default_orientation_specs() if use_orientation else {}
 
-    _pat = re.compile(r'^(?:(?:BODY_25:)?)(?P<name>[^_]+)_(?P<axis>[xyz])$')
-    _bases = {}
-    for c in df.columns:
-        m = _pat.match(str(c))
-        if not m: 
-            continue
-        nm = m.group("name")
-        _bases.setdefault(nm, set()).add(m.group("axis"))
-    body25_names = sorted([nm for nm, axes in _bases.items() if {"x","y","z"}.issubset(axes)])
+    body25_names = extract_keypoint_names(df.columns, prefix="BODY_25:")
 
     site_ids = {}
     for nm in body25_names:
@@ -130,7 +113,7 @@ def retarget(
 
     for row_idx, row in tqdm(df.iterrows()):
         for short, midx in targets:
-            p = _row_xyz(row, short)
+            p = row_xyz(row, short)
             if np.isfinite(p).all():
                 data.mocap_pos[midx] = p
             if use_orientation:
