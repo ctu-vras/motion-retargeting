@@ -96,14 +96,15 @@ motion-retargeting/
 │   │   ├── retarget.py
 │   │   └── simulate.py
 │   │
+│   ├── io/
+│   │   └── keypoints.py
+│   │
 │   ├── preprocess/
 │   │   └── to_body25.py
 │   │
 │   ├── resize/
-│   │   ├── add_mocaps.py
 │   │   ├── calibration.py
-│   │   ├── compute.py
-│   │   └── fix_mocaps.py
+│   │   └── scene.py
 │   │
 │   ├── retarget/
 │   │   ├── keypoints.py

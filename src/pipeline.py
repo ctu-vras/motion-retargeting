@@ -21,10 +21,12 @@ _ensure_paths_on_path()
 
 from src.config import PipelineConfig, load_config  # noqa: E402
 from src.preprocess.to_body25 import convert_to_body_25  # noqa: E402
-from src.resize.add_mocaps import add_all  # noqa: E402
 from src.resize.calibration import TARGETS, fit_distance_to_geom_size  # noqa: E402
-from src.resize.compute import compute_sizes_from_calibration, resize_scene  # noqa: E402
-from src.resize.fix_mocaps import bake_mocaps_from_env, disable_collisions_for_mocaps  # noqa: E402
+from src.resize.scene import (  # noqa: E402
+    build_retarget_scene,
+    compute_sizes_from_calibration,
+    resize_scene,
+)
 from src.retarget.keypoints import retarget  # noqa: E402
 from src.retarget.simulate import simulate  # noqa: E402
 
@@ -80,21 +82,13 @@ def run_pipeline(cfg: PipelineConfig) -> None:
     if cfg.add_mocaps:
         print("[4/6] Adding and baking mocap targets...")
         cfg.final_scene_xml.parent.mkdir(parents=True, exist_ok=True)
-        add_all(
-            path_in=str(cfg.resized_scene_xml),
-            path_out=str(cfg.mocaps_scene_xml),
+        build_retarget_scene(
+            resized_scene_path=str(cfg.resized_scene_xml),
+            output_scene_path=str(cfg.final_scene_xml),
             data_path=str(cfg.body25_standard_csv),
             ignore_kps=cfg.ignore_kps,
             solref="0.001 1",
             solimp="0.99 0.995 0.0001",
-        )
-        bake_mocaps_from_env(
-            scene_xml_path=str(cfg.mocaps_scene_xml),
-            out_xml_path=str(cfg.final_scene_xml),
-        )
-        disable_collisions_for_mocaps(
-            path_in=str(cfg.final_scene_xml),
-            path_out=str(cfg.final_scene_xml),
         )
 
     if cfg.retarget:

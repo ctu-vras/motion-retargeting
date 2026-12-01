@@ -73,10 +73,6 @@ class PipelineConfig:
         return self.data_dir / "scenes" / "resized.xml"
 
     @property
-    def mocaps_scene_xml(self) -> Path:
-        return self.data_dir / "scenes" / "mocaps.xml"
-
-    @property
     def final_scene_xml(self) -> Path:
         return self.data_dir / "scenes" / "final.xml"
 
