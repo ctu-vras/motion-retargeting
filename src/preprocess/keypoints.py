@@ -14,6 +14,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import logging
 import os
 from typing import Dict, List, Optional, Tuple, Union
 
@@ -22,6 +23,8 @@ import pandas as pd
 
 from src.config import PipelineConfig, load_config
 from src.io.keypoints import median_pair_distance
+
+logger = logging.getLogger(__name__)
 
 
 def _get_series(df: pd.DataFrame, name: Optional[str], T: int) -> np.ndarray:
@@ -161,8 +164,8 @@ def preprocess_keypoints(
     try:
         df = pd.read_csv(input_name)
     except FileNotFoundError:
-        print(f"Could not find input CSV: {input_name}")
-        return
+        logger.error("Input CSV not found: %s", input_name)
+        raise
 
     start = start_frame if start_frame is not None else 0
     end = end_frame if (end_frame is not None and end_frame > start) else len(df)
@@ -230,7 +233,9 @@ def preprocess_keypoints(
 
     stem = os.path.splitext(output_name)[0]
     standard_df = _standardize(out_df, fmt.skeleton_tuples)
-    standard_df.to_csv(f"{stem}_standard.csv", index=False)
+    standard_path = f"{stem}_standard.csv"
+    standard_df.to_csv(standard_path, index=False)
+    logger.debug("Preprocessed %d frames (%d keypoints) -> %s", T, len(fmt.keypoints), standard_path)
 
     if skeleton_dir:
         _save_skeleton_json(

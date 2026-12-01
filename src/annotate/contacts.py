@@ -1,7 +1,12 @@
+import logging
 import numpy as np
 import pandas as pd
 import yaml
 from pathlib import Path
+
+from src.logging_utils import setup_logging
+
+logger = logging.getLogger(__name__)
 
 # ==========================
 # 1. Define body parts & location mapping
@@ -204,7 +209,7 @@ def process_sessions_to_many_hot(
         qpos_path = session_dir / qpos_relpath
 
         if not config_path.exists():
-            print(f"{session_id}: no config.yml found, skipping.")
+            logger.warning("%s: no config.yml found, skipping.", session_id)
             continue
 
         # Load config.yml
@@ -212,14 +217,14 @@ def process_sessions_to_many_hot(
             cfg = yaml.safe_load(f)
 
         if "input_file" not in cfg:
-            print(f"{session_id}: 'input_file' missing in config.yml, skipping.")
+            logger.warning("%s: 'input_file' missing in config.yml, skipping.", session_id)
             continue
 
         input_file = cfg["input_file"]
         points_path = Path(input_file)
 
         if not points_path.exists():
-            print(f"{session_id}: points file '{points_path}' not found, skipping.")
+            logger.warning("%s: points file '%s' not found, skipping.", session_id, points_path)
             continue
 
         # Read points_cleared.csv and parse original frame indices
@@ -241,30 +246,33 @@ def process_sessions_to_many_hot(
                 pass
             elif n_points == n_qpos + 1:
                 # Common case you observed: drop the extra frame from points_cleared
-                print(
-                    f"{session_id}: points_cleared has one extra frame "
-                    f"({n_points}) vs qpos ({n_qpos}) → trimming to match qpos."
+                logger.info(
+                    "%s: points_cleared has one extra frame (%d) vs qpos (%d) -> trimming to match qpos.",
+                    session_id, n_points, n_qpos,
                 )
                 orig_indices = orig_indices[:n_qpos]
             else:
-                print(
-                    f"{session_id}: qpos frames ({n_qpos}) != "
-                    f"points_cleared frames ({n_points}) by more than 1. "
-                    f"Proceeding with min length."
+                logger.warning(
+                    "%s: qpos frames (%d) != points_cleared frames (%d) by more than 1; proceeding with min length.",
+                    session_id, n_qpos, n_points,
                 )
                 n_min = min(n_qpos, n_points)
                 orig_indices = orig_indices[:n_min]
         else:
-            print(f"{session_id}: qpos file not found at {qpos_path}, "
-                  f"labels will still be built but you can't align with qpos directly.")
+            logger.warning(
+                "%s: qpos file not found at %s; labels will still be built without qpos alignment.",
+                session_id, qpos_path,
+            )
 
         # Video name & annotations
         video_name = extract_video_name_from_input_file(input_file)
         df_video = find_annotations_for_video(df_ann, video_name).copy()
 
         if df_video.empty:
-            print(f"{session_id}: no annotations found for '{video_name}' "
-                  f"(tried with and without .csv), skipping.")
+            logger.warning(
+                "%s: no annotations found for '%s' (tried with and without .csv), skipping.",
+                session_id, video_name,
+            )
             continue
 
         # Now orig_indices is final and aligned
@@ -274,10 +282,10 @@ def process_sessions_to_many_hot(
         fps_values = df_video["frame_ffprobe_rate"].dropna().unique()
         if len(fps_values) == 0:
             fps = 30.0
-            print(f"[INFO] {session_id}: fps missing in annotations → using default fps=30.")
+            logger.info("%s: fps missing in annotations -> using default fps=30.", session_id)
         else:
             if len(fps_values) > 1:
-                print(f"{session_id}: multiple fps values {fps_values}, using the first.")
+                logger.warning("%s: multiple fps values %s, using the first.", session_id, fps_values)
             fps = float(fps_values[0])
 
         # Build labels aligned with retargeted timesteps
@@ -318,16 +326,15 @@ def process_sessions_to_many_hot(
         df_left.to_csv(out_path_left, index=False)
         df_right.to_csv(out_path_right, index=False)
 
-        print(
-            f"[INFO] {session_id}: video '{video_name}', fps={fps:.3f}, "
-            f"retargeted_frames={n_frames_ret}, "
-            f"saved left-hand labels to {out_path_left.name}, "
-            f"right-hand labels to {out_path_right.name}"
+        logger.info(
+            "%s: video '%s', fps=%.3f, retargeted_frames=%d, saved %s & %s",
+            session_id, video_name, fps, n_frames_ret, out_path_left.name, out_path_right.name,
         )
 
 
 
 if __name__ == "__main__":
+    setup_logging()
     # Example usage:
     DATA_ROOT = "data"
     ANNOTATIONS_CSV = "data/annotated_contacts.csv"  # path to your global annotations file

@@ -1,12 +1,15 @@
+import logging
 import os
 import numpy as np
 import pandas as pd
-from tqdm import tqdm
 import mujoco
 
 from src.envs.retarget import MIMoRetargetEnv as Env
 from src.formats import load_format
 from src.io.keypoints import extract_keypoint_names, row_xyz, strip_prefix
+from src.logging_utils import progress_iter, redirect_stdout_to_logger
+
+logger = logging.getLogger(__name__)
 
 def _build_mocap_index_map(model):
     name_to_idx = {}
@@ -56,8 +59,9 @@ def retarget(
     steps_per_frame: int = 1,
     steps_init: int = 10,
 ):
-    env = Env(os.path.abspath(scene_xml_path))
-    env.reset()
+    with redirect_stdout_to_logger(logger):
+        env = Env(os.path.abspath(scene_xml_path))
+        env.reset()
     model, data = env.model, env.data
 
     # build mocap targets from model
@@ -71,9 +75,10 @@ def retarget(
             targets.append((short, midx))
     targets.sort()
     if not targets:
-        print("No mocap bodies with prefix 'mocap_' found.")
         env.close()
-        return
+        logger.error("No mocap bodies with prefix 'mocap_' found in %s.", scene_xml_path)
+        raise RuntimeError(f"No mocap bodies with prefix 'mocap_' found in {scene_xml_path}")
+    logger.debug("Tracking %d mocap targets across %s", len(targets), csv_path)
 
     # data
     df = pd.read_csv(csv_path)
@@ -91,7 +96,7 @@ def retarget(
     tracked_rows = []
     tracked_qpos = np.zeros((len(df),len(data.qpos)))
 
-    for row_idx, row in tqdm(df.iterrows()):
+    for row_idx, row in progress_iter(df.iterrows(), desc="Retargeting", unit="frame", total=len(df)):
         for short, midx in targets:
             p = row_xyz(row, short, prefix=site_prefix)
             if np.isfinite(p).all():

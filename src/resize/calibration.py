@@ -1,16 +1,19 @@
 import argparse
 import json
+import logging
 import os
 import xml.etree.ElementTree as ET
 
 import numpy as np
-from tqdm import tqdm
 
 from mimoGrowth.growth import adjust_mimo_to_age
 from mimoGrowth.scene import delete_growth_scene
 from src.envs.growth import MIMoGrowthEnv
 from src.formats import FormatSpec, load_format
+from src.logging_utils import progress_iter, setup_logging
 from src.resize.scene import inject_format_sites_to_file
+
+logger = logging.getLogger(__name__)
 
 
 def fit_distance_to_geom_size(
@@ -41,7 +44,7 @@ def fit_distance_to_geom_size(
             base_sizes[name, i] = float(s)
 
     results = {}
-    for tgt in tqdm(targets):
+    for tgt in progress_iter(targets, desc="Calibrating", unit="target", total=len(targets)):
         name = tgt["name"]
         kp_a = tgt["kp_a"]
         kp_b = tgt["kp_b"]
@@ -94,13 +97,33 @@ def fit_distance_to_geom_size(
             "kp_a": kp_a,
             "kp_b": kp_b,
         }
+        logger.debug("Calibrated target '%s' (%s-%s): a=%.4f, b=%.4f, r2=%.6f", name, kp_a, kp_b, a, b, r2)
 
     os.makedirs(os.path.dirname(out_json_path) or ".", exist_ok=True)
     with open(out_json_path, "w", encoding="utf-8") as f:
         json.dump(results, f, indent=2)
 
+    min_name, min_r2 = min(
+        ((k, v["fit"]["r2"]) for k, v in results.items()),
+        key=lambda item: item[1],
+    )
+    logger.info(
+        "Saved %d calibration targets to %s (min R²=%.6f on '%s')",
+        len(results),
+        out_json_path,
+        min_r2,
+        min_name,
+    )
+    if min_r2 < 0.99:
+        logger.warning(
+            "Low calibration linearity (R²=%.4f on '%s'); verify calibration_targets geoms.",
+            min_r2,
+            min_name,
+        )
+
 
 if __name__ == "__main__":
+    setup_logging()
     ap = argparse.ArgumentParser()
     ap.add_argument("--format", default="body25", help="Keypoint format name or YAML path")
     ap.add_argument("--age", type=float, default=6.0, help="Age for base MIMo")

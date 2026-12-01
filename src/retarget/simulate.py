@@ -1,13 +1,16 @@
+import logging
 import os
 import numpy as np
 import pandas as pd
-from tqdm import tqdm
 import mujoco
 from PIL import Image
 
 from src.envs.simulate import MIMoSimulateEnv as Env
+from src.logging_utils import progress_iter, redirect_stdout_to_logger
 from src.utils import MIMO_GEOMS_TO_TOUCH_REGIONS
 import src.utils as utils
+
+logger = logging.getLogger(__name__)
 
 
 def simulate(
@@ -20,8 +23,9 @@ def simulate(
     render_scene: bool = False,
 ):
 
-    env = Env(os.path.abspath(scene_xml_path), touch_scale=touch_scale)
-    env.reset()
+    with redirect_stdout_to_logger(logger):
+        env = Env(os.path.abspath(scene_xml_path), touch_scale=touch_scale)
+        env.reset()
     renderer = mujoco.Renderer(env.model, 500, 500) if render_scene else None
 
     qpos_traj = np.loadtxt(csv_path, delimiter=",", ndmin=2)
@@ -70,7 +74,7 @@ def simulate(
     if render_scene:
         os.makedirs(os.path.join(out_path, "rendered"), exist_ok=True)
 
-    for row_idx, qpos_row in enumerate(tqdm(qpos_traj)):
+    for row_idx, qpos_row in enumerate(progress_iter(qpos_traj, desc="Simulating", unit="frame", total=T)):
         env.data.qpos[:] = qpos_row
 
         for gid in list(right_hand_geoms) + list(left_hand_geoms) + list(mimo_geoms):
@@ -145,6 +149,7 @@ def simulate(
     np.savetxt(f"{out_path}/proprioception.csv", obs_proprioception, delimiter=',')
     np.savetxt(f"{out_path}/touch.csv", obs_touch, delimiter=',')
     np.savetxt(f"{out_path}/vestibular.csv", obs_vestibular, delimiter=',')
+    logger.debug("Saved sensorimotor outputs for %d frames to %s", T, out_path)
 
     env.close()
 

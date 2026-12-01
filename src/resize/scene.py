@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import copy
 import json
+import logging
 import os
 import shutil
 import xml.etree.ElementTree as ET
@@ -18,6 +19,8 @@ from mimoGrowth.scene import delete_growth_scene
 from src.envs.growth import MIMoGrowthEnv
 from src.formats import FormatSpec
 from src.io.keypoints import active_keypoints_in_df, median_pair_distance
+
+logger = logging.getLogger(__name__)
 
 
 # ---------- XML helpers ----------
@@ -188,7 +191,8 @@ def resize_scene(
     shutil.copyfile(new_scene, output_scene)
     delete_growth_scene(new_scene)
     if format_spec is not None:
-        inject_format_sites_to_file(output_scene, format_spec)
+        n_sites = inject_format_sites_to_file(output_scene, format_spec)
+        logger.debug("Injected %d '%s' sites into %s", n_sites, format_spec.name, output_scene)
 
 
 # ---------- Mocap & proxy constraint builder ----------
@@ -353,15 +357,15 @@ def build_retarget_scene(
         active_bases = active_keypoints_in_df(df, prefix=site_prefix)
         ignore_set = set(ignore_kps or [])
         if ignore_set:
-            print(f"Ignoring keypoints: {sorted(ignore_set)}")
+            logger.info("Ignoring keypoints: %s", sorted(ignore_set))
             active_bases -= ignore_set
         active_sites = {f"{site_prefix}{b}" for b in active_bases}
 
     tree = ET.parse(resized_scene_path)
     root = tree.getroot()
 
-    _wrap_sites_with_proxy_bodies(root, site_prefix=site_prefix, proxy_prefix=proxy_prefix)
-    _attach_mocaps_and_constraints(
+    n_wrapped = _wrap_sites_with_proxy_bodies(root, site_prefix=site_prefix, proxy_prefix=proxy_prefix)
+    n_connects = _attach_mocaps_and_constraints(
         root,
         active_sites=active_sites,
         site_prefix=site_prefix,
@@ -375,7 +379,7 @@ def build_retarget_scene(
     _indent_xml(root)
     tree.write(output_scene_path)
 
-    _bake_initial_mocap_poses(
+    n_baked = _bake_initial_mocap_poses(
         root,
         scene_xml_path=output_scene_path,
         site_prefix=site_prefix,
@@ -384,3 +388,10 @@ def build_retarget_scene(
     )
     _indent_xml(root)
     tree.write(output_scene_path)
+    logger.debug(
+        "Built retarget scene %s (wrapped=%d, mocap_constraints=%d, baked=%d)",
+        output_scene_path,
+        n_wrapped,
+        n_connects,
+        n_baked,
+    )
