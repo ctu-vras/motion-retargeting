@@ -1,0 +1,182 @@
+name: body25
+site_prefix: "kp:"
+
+keypoints:
+  - LEar
+  - REar
+  - LEye
+  - REye
+  - Nose
+  - Neck
+  - LShoulder
+  - RShoulder
+  - LElbow
+  - RElbow
+  - LWrist
+  - RWrist
+  - LHip
+  - RHip
+  - MidHip
+  - LKnee
+  - RKnee
+  - LAnkle
+  - RAnkle
+  - LHeel
+  - RHeel
+  - LBigToe
+  - RBigToe
+  - LSmallToe
+  - RSmallToe
+
+skeleton:
+  - {a: Neck, b: MidHip, anchor: MidHip}
+  - {a: Nose, b: Neck, anchor: Neck}
+  - {a: LEar, b: Neck, anchor: Neck}
+  - {a: LEye, b: Neck, anchor: Neck}
+  - {a: REar, b: Neck, anchor: Neck}
+  - {a: REye, b: Neck, anchor: Neck}
+  - {a: LShoulder, b: Neck, anchor: Neck}
+  - {a: LShoulder, b: LElbow, anchor: LShoulder}
+  - {a: LElbow, b: LWrist, anchor: LElbow}
+  - {a: RShoulder, b: Neck, anchor: Neck}
+  - {a: RShoulder, b: RElbow, anchor: RShoulder}
+  - {a: RElbow, b: RWrist, anchor: RElbow}
+  - {a: LHip, b: MidHip, anchor: MidHip}
+  - {a: LHip, b: LKnee, anchor: LHip}
+  - {a: LKnee, b: LAnkle, anchor: LKnee}
+  - {a: LAnkle, b: LHeel, anchor: LAnkle}
+  - {a: LAnkle, b: LBigToe, anchor: LAnkle}
+  - {a: LAnkle, b: LSmallToe, anchor: LAnkle}
+  - {a: RHip, b: MidHip, anchor: MidHip}
+  - {a: RHip, b: RKnee, anchor: RHip}
+  - {a: RKnee, b: RAnkle, anchor: RKnee}
+  - {a: RAnkle, b: RHeel, anchor: RAnkle}
+  - {a: RAnkle, b: RBigToe, anchor: RAnkle}
+  - {a: RAnkle, b: RSmallToe, anchor: RAnkle}
+
+sites:
+  MidHip:
+    body: hip
+    offset: [0.005, 0.0, -0.007]
+  Neck:
+    body: chest
+  LShoulder:
+    body: left_upper_arm
+  LElbow:
+    body: left_lower_arm
+  LWrist:
+    body: left_hand
+  RShoulder:
+    body: right_upper_arm
+  RElbow:
+    body: right_lower_arm
+  RWrist:
+    body: right_hand
+  LEye:
+    body: left_eye
+  REye:
+    body: right_eye
+  Nose:
+    body: head
+    ref_geom: head
+    geom_scale: [0.931972789, 0.0, 0.591836735]
+  LEar:
+    body: head
+    ref_geom: head
+    offset: [0.01, 0.0, 0.0]
+    geom_scale: [0.0, 0.850340136, 0.782312925]
+  REar:
+    body: head
+    ref_geom: head
+    offset: [0.01, 0.0, 0.0]
+    geom_scale: [0.0, -0.850340136, 0.782312925]
+  LHip:
+    body: left_upper_leg
+  LKnee:
+    body: left_lower_leg
+  LAnkle:
+    body: left_foot
+    ref_joint: robot:left_foot3
+  LHeel:
+    body: left_foot
+    ref_geom: geom:left_foot2
+    geom_scale: [-0.571428571, 0.0, 0.0]
+  LBigToe:
+    body: left_toes
+    ref_geom: geom:left_foot2
+    geom_scale: [0.314285714, -0.48, 0.0]
+  LSmallToe:
+    body: left_toes
+    ref_geom: geom:left_foot2
+    geom_scale: [0.285714286, 0.48, 0.0]
+  RHip:
+    body: right_upper_leg
+  RKnee:
+    body: right_lower_leg
+  RAnkle:
+    body: right_foot
+    ref_joint: robot:right_foot3
+  RHeel:
+    body: right_foot
+    ref_geom: geom:right_foot2
+    geom_scale: [-0.571428571, 0.0, 0.0]
+  RBigToe:
+    body: right_toes
+    ref_geom: geom:right_foot2
+    geom_scale: [0.314285714, 0.48, 0.0]
+  RSmallToe:
+    body: right_toes
+    ref_geom: geom:right_foot2
+    geom_scale: [0.285714286, -0.48, 0.0]
+
+calibration_targets:
+  - name: eye_eye
+    kp_a: LEye
+    kp_b: REye
+    geoms: [[head, 0]]
+  - name: shoulder_shoulder
+    kp_a: LShoulder
+    kp_b: RShoulder
+    geoms: [[ub1, 1], [ub2, 1], [ub3, 1]]
+  - name: shoulder_elbow
+    kp_a: LShoulder
+    kp_b: LElbow
+    geoms: [[left_uarm1, 1]]
+  - name: elbow_wrist
+    kp_a: LElbow
+    kp_b: LWrist
+    geoms: [[left_larm, 1]]
+  - name: neck_hip
+    kp_a: Neck
+    kp_b: MidHip
+    geoms: [[lb, 0], [cb, 0], [ub1, 0], [ub2, 0], [ub3, 0]]
+  - name: hip_hip
+    kp_a: LHip
+    kp_b: RHip
+    geoms: [[lb, 1], [cb, 1]]
+  - name: hip_knee
+    kp_a: LHip
+    kp_b: LKnee
+    geoms: [[geom:left_upper_leg1, 1]]
+  - name: knee_ankle
+    kp_a: LKnee
+    kp_b: LAnkle
+    geoms: [[geom:left_lower_leg1, 1], [geom:left_lower_leg2, 1]]
+
+orientation_specs:
+  MidHip: {primary: [MidHip, Neck], secondary: [RShoulder, LShoulder]}
+  Neck: {primary: [MidHip, Neck], secondary: [RShoulder, LShoulder]}
+  LShoulder: {primary: [LShoulder, LElbow], secondary: [LShoulder, RShoulder]}
+  LElbow: {primary: [LElbow, LWrist], secondary: [LShoulder, LElbow]}
+  LWrist: {primary: [LElbow, LWrist], secondary: [LShoulder, LElbow]}
+  RShoulder: {primary: [RShoulder, RElbow], secondary: [RShoulder, LShoulder]}
+  RElbow: {primary: [RElbow, RWrist], secondary: [RShoulder, RElbow]}
+  RWrist: {primary: [RElbow, RWrist], secondary: [RElbow, RShoulder]}
+  LHip: {primary: [LHip, LKnee], secondary: [RHip, LHip]}
+  LKnee: {primary: [LKnee, LAnkle], secondary: [LHip, LKnee]}
+  LAnkle: {primary: [LKnee, LAnkle], secondary: [MidHip, Neck]}
+  RHip: {primary: [RHip, RKnee], secondary: [LHip, RHip]}
+  RKnee: {primary: [RKnee, RAnkle], secondary: [RHip, RKnee]}
+  RAnkle: {primary: [RKnee, RAnkle], secondary: [MidHip, Neck]}
+  LEye: {primary: [LEye, REye], secondary: [Neck, MidHip]}
+  REye: {primary: [REye, LEye], secondary: [Neck, MidHip]}
