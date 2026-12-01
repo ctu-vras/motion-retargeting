@@ -70,10 +70,13 @@ motion-retargeting/
 │   │   ├── v1.json
 │   │   └── v2.json
 │   │
+│   ├── formats/
+│   │   └── body25.yml
+│   │
 │   ├── img/
 │   │   ├── banner.png
 │   │
-│   └── calibration/
+│   └── scenes/
 │       └── v1/
 │           └── calibration.xml
 │
@@ -100,7 +103,7 @@ motion-retargeting/
 │   │   └── keypoints.py
 │   │
 │   ├── preprocess/
-│   │   └── to_body25.py
+│   │   └── keypoints.py
 │   │
 │   ├── resize/
 │   │   ├── calibration.py
@@ -112,6 +115,7 @@ motion-retargeting/
 │   │
 │   ├── __init__.py
 │   ├── config.py
+│   ├── formats.py
 │   ├── pipeline.py
 │   └── utils.py
 │

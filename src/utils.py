@@ -1,57 +1,9 @@
 import numpy as np
 import matplotlib.pyplot as plt
 import mujoco
-from typing import Dict, List, Tuple
+from typing import Dict
 
-from mimoEnv.envs.mimo_env import MIMoEnv
 import mimoEnv.utils as env_utils
-
-# --- Define BDOY_25 keypoints ---
-BODY_25: List[str] = [
-    "LEar", "REar", "LEye", "REye", "Nose", 
-    "Neck", "LShoulder", "RShoulder", "LElbow", "RElbow", "LWrist", "RWrist",
-    "LHip", "RHip", "MidHip", "LKnee", "RKnee", "LAnkle", "RAnkle",
-    "LHeel", "RHeel", "LBigToe", "RBigToe", "LSmallToe", "RSmallToe",
-]  # 25 items
-
-# --- Define BODY_25 keypoint pairs for visualizations ---
-BODY_25_PAIRS: List[Tuple[str,str]] = [
-    ("LEar","LEye"), ("LEye","Nose"), ("REar","REye"), ("REye","Nose"),
-    ("Nose","Neck"), ("LShoulder","Neck"), ("RShoulder","Neck"), ("Neck","MidHip"),
-    ("LShoulder","LElbow"), ("LElbow","LWrist"), ("RShoulder","RElbow"), ("RElbow","RWrist"),
-    ("LHip","MidHip"), ("RHip","MidHip"),
-    ("LHip","LKnee"), ("LKnee","LAnkle"), ("RHip","RKnee"), ("RKnee","RAnkle"),
-    ("LAnkle","LHeel"), ("LAnkle","LBigToe"), ("LAnkle","LSmallToe"),
-    ("RAnkle","RHeel"), ("RAnkle","RBigToe"), ("RAnkle","RSmallToe")
-]
-
-# --- Define BODY_25 skeleton ---
-BODY_25_SKELETON: List[Tuple[Tuple[str,str],str]] = [
-    (("Neck","MidHip"), "MidHip"),
-    (("Nose","Neck"), "Neck"),
-    (("LEar","Neck"), "Neck"),
-    (("LEye","Neck"), "Neck"),
-    (("REar","Neck"), "Neck"),
-    (("REye","Neck"), "Neck"),
-    (("LShoulder","Neck"), "Neck"),
-    (("LShoulder","LElbow"), "LShoulder"),
-    (("LElbow","LWrist"), "LElbow"),
-    (("RShoulder","Neck"), "Neck"),
-    (("RShoulder","RElbow"), "RShoulder"),
-    (("RElbow","RWrist"), "RElbow"),
-    (("LHip","MidHip"), "MidHip"),
-    (("LHip","LKnee"), "LHip"),
-    (("LKnee","LAnkle"), "LKnee"),
-    (("LAnkle","LHeel"), "LAnkle"),
-    (("LAnkle","LBigToe"), "LAnkle"),
-    (("LAnkle","LSmallToe"), "LAnkle"),
-    (("RHip","MidHip"), "MidHip"),
-    (("RHip","RKnee"), "RHip"),
-    (("RKnee","RAnkle"), "RKnee"),
-    (("RAnkle","RHeel"), "RAnkle"),
-    (("RAnkle","RBigToe"), "RAnkle"),
-    (("RAnkle","RSmallToe"), "RAnkle"),
-]
 
 MIMO_GEOMS_TO_TOUCH_REGIONS: Dict[str, str] = {
     'lb' : 'Torso',
