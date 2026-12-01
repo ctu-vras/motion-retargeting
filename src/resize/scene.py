@@ -70,11 +70,12 @@ def _parse_vec(attr_val: Optional[str], length: int = 3) -> np.ndarray:
 
 
 def _geom_size_vec3(geom_el: ET.Element) -> np.ndarray:
-    """Expand MuJoCo 1/2/3-element `size` into a 3D vector `[sx, sy, sz]`."""
+    """Expand MuJoCo geom `size` (including 3-float padded spheres/capsules) into `[sx, sy, sz]`."""
     parts = [float(x) for x in geom_el.attrib["size"].split()]
-    if len(parts) == 1:
+    gtype = geom_el.attrib.get("type", "sphere").strip()
+    if gtype == "sphere" or len(parts) == 1:
         return np.array([parts[0], parts[0], parts[0]], dtype=float)
-    if len(parts) == 2:
+    if gtype in ("capsule", "cylinder") or len(parts) == 2:
         return np.array([parts[0], parts[0], parts[1]], dtype=float)
     return np.array(parts[:3], dtype=float)
 
