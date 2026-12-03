@@ -117,7 +117,7 @@ def retarget(
                 mujoco.mj_step(model, data)
                 if not np.any(np.abs(data.qpos - qpos) > 0.01):
                     break
-        qpos = data.qpos.copy()
+        mujoco.mj_forward(model, data)
                 
         
         row_out = {}
