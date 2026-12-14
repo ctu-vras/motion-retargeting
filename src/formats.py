@@ -47,6 +47,7 @@ class FormatSpec:
     sites: Dict[str, SiteSpec] = field(default_factory=dict)
     calibration_targets: List[CalibrationTarget] = field(default_factory=list)
     orientation_specs: Dict[str, Dict[str, Tuple[str, str]]] = field(default_factory=dict)
+    locked_joints: Dict[str, float] = field(default_factory=dict)
 
     @property
     def pairs(self) -> List[Tuple[str, str]]:
@@ -122,7 +123,14 @@ def _resolve_format_path(format_ref: str | Path) -> Path:
     )
 
 
-_DICT_MERGE_KEYS = ("sites", "orientation_specs", "aliases", "direct_mapping", "interpolate_mapping")
+_DICT_MERGE_KEYS = (
+    "sites",
+    "orientation_specs",
+    "aliases",
+    "direct_mapping",
+    "interpolate_mapping",
+    "locked_joints",
+)
 
 
 def _load_merged_raw_format(
@@ -244,6 +252,12 @@ def load_format(format_ref: str | Path) -> FormatSpec:
             "secondary": (str(s[0]), str(s[1])),
         }
 
+    locked_joints = {
+        str(j): float(val)
+        for j, val in (raw.get("locked_joints") or {}).items()
+        if val is not None
+    }
+
     return FormatSpec(
         name=name,
         site_prefix=site_prefix,
@@ -256,4 +270,5 @@ def load_format(format_ref: str | Path) -> FormatSpec:
         sites=sites,
         calibration_targets=calibration_targets,
         orientation_specs=orientation_specs,
+        locked_joints=locked_joints,
     )

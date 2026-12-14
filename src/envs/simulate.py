@@ -9,7 +9,6 @@ from mimoEnv.envs.mimo_env import MIMoEnv
 from mimoActuation.muscle import MuscleModel
 import mimoEnv.utils as env_utils
 import src.utils as utils
-from src.utils import DARK_JOINTS
 
 
 TOUCH_PARAMS = {
@@ -80,7 +79,7 @@ PROPRIOCEPTION_PARAMS = {
 # ---------- Simulation environment ----------
 
 class MIMoSimulateEnv(MIMoEnv):
-    def __init__(self, scene, touch_scale=10.):
+    def __init__(self, scene, touch_scale=10., locked_joints=None):
         touch_params = copy.deepcopy(TOUCH_PARAMS)
         touch_params["scales"] = {k: v * touch_scale for k, v in touch_params["scales"].items()}
         super().__init__(
@@ -96,12 +95,11 @@ class MIMoSimulateEnv(MIMoEnv):
         )
         self.reset_qpos = np.array([0.255117, 0.0986484, 0.055195, 0.873403, 0.0601004, -0.481439, -0.0420904, -0.0564917, 0.225645, -0.401411, -0.406475, 0.173944, -0.286439, 0.148107, -0.356301, -0.163804, 0.862655, 1.08342, -1.00542, 1.2902, -1.65793, 0.403836, -0.349622, -0.548692, 0.486564, 0.725597, -1.5453, 1.59281, -1.68319, -0.876678, -1.02327, -0.478287, 0.290077, 0.221364, 0.303845, -0.924201, -0.110137, -0.303845, -0.924201, 0.110137, -0.683618, -0.203336, 0.89779, -0.458954, -1.10791, -0.632235, 0.221666, 0.000938472, -0.602244, 0.0389613, 0.242438, -0.33457, -1.11981, -0.108379, -0.0277884, -0.17833])
 
-        for joint, value in DARK_JOINTS.items():
-            env_utils.lock_joint(self.model, joint, joint_angle=value)
-
+        self.locked_joints = dict(locked_joints or {})
         self.locked_info = {}
-        for name in DARK_JOINTS:
-            self.locked_info[name] = utils.joint_addr(self.model, name)
+        for joint, value in self.locked_joints.items():
+            env_utils.lock_joint(self.model, joint, joint_angle=value)
+            self.locked_info[joint] = utils.joint_addr(self.model, joint)
 
     def is_success(self, achieved_goal, desired_goal):
         return False
@@ -122,7 +120,7 @@ class MIMoSimulateEnv(MIMoEnv):
 
     def _step_callback(self):
         # Force preset values every physics step
-        for name, target in DARK_JOINTS.items():
+        for name, target in self.locked_joints.items():
             jtype, qpos_sl, qvel_sl = self.locked_info[name]
             self.data.qpos[qpos_sl] = float(target)
             self.data.qvel[qvel_sl] = 0.0

@@ -6,6 +6,7 @@ import mujoco
 from PIL import Image
 
 from src.envs.simulate import MIMoSimulateEnv as Env
+from src.formats import load_format
 from src.logging_utils import progress_iter, redirect_stdout_to_logger
 from src.utils import MIMO_GEOMS_TO_TOUCH_REGIONS
 import src.utils as utils
@@ -18,13 +19,14 @@ def simulate(
     csv_path: str,
     out_path: str,
     touch_scale: float = 1.0,
+    locked_joints: dict[str, float] | None = None,
     render_touch: bool = False,
     render_vision: bool = False,
     render_scene: bool = False,
 ):
 
     with redirect_stdout_to_logger(logger):
-        env = Env(os.path.abspath(scene_xml_path), touch_scale=touch_scale)
+        env = Env(os.path.abspath(scene_xml_path), touch_scale=touch_scale, locked_joints=locked_joints)
         env.reset()
     renderer = mujoco.Renderer(env.model, 500, 500) if render_scene else None
 
@@ -160,6 +162,7 @@ if __name__ == "__main__":
     ap.add_argument("--scene", required=True, help="Path to base MJCF scene (XML).")
     ap.add_argument("--qpos", required=True, help="Path to qpos CSV") 
     ap.add_argument("--output", required=True, help="Path to output directory")
+    ap.add_argument("--format", default="body25", help="Keypoint format name or YAML path.")
     ap.add_argument("--render_touch", action='store_true', 
                                        help="Whether it should render touch")
     ap.add_argument("--render_vision", action='store_true', 
@@ -173,6 +176,7 @@ if __name__ == "__main__":
         scene_xml_path=args.scene,
         csv_path=args.qpos,
         out_path=args.output,
+        locked_joints=load_format(args.format).locked_joints,
         render_touch=args.render_touch,
         render_vision=args.render_vision,
         render_scene=args.render_scene,

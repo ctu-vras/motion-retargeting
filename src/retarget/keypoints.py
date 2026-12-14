@@ -56,6 +56,7 @@ def retarget(
     orientation_specs: dict | None = None,
     direct_mapping: dict[str, dict[str, str]] | None = None,
     original_columns: list[str] | None = None,
+    locked_joints: dict[str, float] | None = None,
     fps: float = 30.0,
     use_orientation: bool = True,
     ignore_kps: list[str] | None = None,
@@ -63,7 +64,7 @@ def retarget(
     steps_init: int = 10,
 ):
     with redirect_stdout_to_logger(logger):
-        env = Env(os.path.abspath(scene_xml_path))
+        env = Env(os.path.abspath(scene_xml_path), locked_joints=locked_joints)
         env.reset()
     model, data = env.model, env.data
 
@@ -198,6 +199,7 @@ if __name__ == "__main__":
         orientation_specs=fmt.orientation_specs,
         direct_mapping=fmt.input_column_map(),
         original_columns=orig_cols,
+        locked_joints=fmt.locked_joints,
         fps=args.fps,
         use_orientation=args.use_orientation,
         ignore_kps=args.ignore_kps,
