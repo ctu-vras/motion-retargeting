@@ -22,6 +22,7 @@ def _ensure_paths_on_path() -> None:
 _ensure_paths_on_path()
 
 from contextlib import nullcontext  # noqa: E402
+import pandas as pd  # noqa: E402
 from tqdm.contrib.logging import logging_redirect_tqdm  # noqa: E402
 
 from src.config import PipelineConfig, load_config  # noqa: E402
@@ -125,12 +126,19 @@ def run_pipeline(cfg: PipelineConfig) -> None:
             logger.info("[5/6] Retargeting motion...")
             cfg.retargeted_dir.mkdir(parents=True, exist_ok=True)
             fps = 1.0 / cfg.timestep if cfg.timestep > 0 else 30.0
+            orig_cols = (
+                list(pd.read_csv(cfg.input_file, nrows=0).columns)
+                if cfg.input_file.is_file()
+                else None
+            )
             retarget(
                 scene_xml_path=str(cfg.final_scene_xml),
                 csv_path=str(cfg.keypoints_standard_csv),
                 out_path=str(cfg.retargeted_dir),
                 site_prefix=fmt.site_prefix,
                 orientation_specs=fmt.orientation_specs,
+                direct_mapping=fmt.input_column_map(),
+                original_columns=orig_cols,
                 fps=fps,
                 use_orientation=cfg.use_orientation,
                 ignore_kps=cfg.ignore_kps,

@@ -188,13 +188,14 @@ def preprocess_keypoints(
         for kp in fmt.keypoints
     }
 
-    for kp, spec in cfg.direct_mapping.items():
+    column_map = fmt.input_column_map()
+    for kp, spec in column_map.items():
         if kp not in kp_xyz:
             continue
         for ax in ("x", "y", "z"):
             kp_xyz[kp][ax] = _get_series(df, spec.get(ax), T) * units_to_meters
 
-    for kp, spec in cfg.interpolate_mapping.items():
+    for kp, spec in fmt.interpolate_mapping.items():
         if kp not in kp_xyz:
             continue
         a_name = spec.get("a")

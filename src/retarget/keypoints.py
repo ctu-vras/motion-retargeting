@@ -4,6 +4,7 @@ import numpy as np
 import pandas as pd
 import mujoco
 
+from src.config import load_config
 from src.envs.retarget import MIMoRetargetEnv as Env
 from src.formats import load_format
 from src.io.keypoints import extract_keypoint_names, row_xyz, strip_prefix
@@ -53,6 +54,8 @@ def retarget(
     out_path: str | None = None,
     site_prefix: str = "kp:",
     orientation_specs: dict | None = None,
+    direct_mapping: dict[str, dict[str, str]] | None = None,
+    original_columns: list[str] | None = None,
     fps: float = 30.0,
     use_orientation: bool = True,
     ignore_kps: list[str] | None = None,
@@ -85,9 +88,25 @@ def retarget(
     specs = (orientation_specs or {}) if use_orientation else {}
 
     kp_names = extract_keypoint_names(df.columns, prefix=site_prefix)
+    if direct_mapping:
+        orig_set = set(original_columns) if original_columns else None
+        output_specs = []
+        for kp, spec in direct_mapping.items():
+            if kp not in kp_names:
+                continue
+            cols = (
+                spec.get("x") or f"{kp}_x",
+                spec.get("y") or f"{kp}_y",
+                spec.get("z") or f"{kp}_z",
+            )
+            if orig_set is not None and not all(c in orig_set for c in cols):
+                continue
+            output_specs.append((kp, cols))
+    else:
+        output_specs = [(nm, (f"{nm}_x", f"{nm}_y", f"{nm}_z")) for nm in kp_names]
 
     site_ids = {}
-    for nm in kp_names:
+    for nm, _cols in output_specs:
         full = f"{site_prefix}{nm}"
         sid = mujoco.mj_name2id(model, mujoco.mjtObj.mjOBJ_SITE, full)
         if sid >= 0:
@@ -121,11 +140,7 @@ def retarget(
                 
         
         row_out = {}
-        for nm in kp_names:
-            colx = (f"{nm}_x")
-            coly = (f"{nm}_y")
-            colz = (f"{nm}_z")
-
+        for nm, (colx, coly, colz) in output_specs:
             sid = site_ids.get(nm, None)
             if sid is None:
                 row_out[colx] = np.nan; row_out[coly] = np.nan; row_out[colz] = np.nan
@@ -137,12 +152,16 @@ def retarget(
         tracked_rows.append(row_out)
         tracked_qpos[row_idx] = data.qpos.copy()
 
-    # Save tracked keypoints in the same format as the input data
+    # Save tracked keypoints matching original mapped column names/suffixes
     tracked_df = pd.DataFrame(tracked_rows)
-    tracked_df["time"] = df["time"].values
+    if "time" in df.columns and "time" not in tracked_df.columns:
+        tracked_df.insert(0, "time", df["time"].values)
 
-    ordered_cols = [c for c in df.columns if c in tracked_df.columns]
-    remaining    = [c for c in tracked_df.columns if c not in ordered_cols]
+    ref_order = original_columns if original_columns else list(df.columns)
+    ordered_cols = [c for c in ref_order if c in tracked_df.columns]
+    if "time" in tracked_df.columns and "time" not in ordered_cols:
+        ordered_cols = ["time", *ordered_cols]
+    remaining = [c for c in tracked_df.columns if c not in ordered_cols]
     tracked_df = tracked_df[ordered_cols + remaining]
 
     os.makedirs(os.path.dirname(f"{out_path}/keypoints.csv"), exist_ok=True) 
@@ -162,18 +181,23 @@ if __name__ == "__main__":
     ap.add_argument("--ignore_kps", nargs="*", help="Names of keypoints to ignore.")
     ap.add_argument("--fps", type=float, default=30.0, help="Frames per second")
     ap.add_argument("--format", default="body25", help="Keypoint format name or YAML path.")
+    ap.add_argument("--config", default=None, help="Optional pipeline YAML config for original column mapping.")
     ap.add_argument("--steps_per_frame", type=int, default=100, help="How many physics steps per frame.")
     ap.add_argument("--steps_init", type=int, default=100, help="How many physics steps at initialization.")
     ap.add_argument("--use_orientation", action="store_true", help="Enable orientation targets.")
     args = ap.parse_args()
 
-    fmt = load_format(args.format)
+    cfg = load_config(args.config) if args.config else None
+    fmt = cfg.format_spec if cfg else load_format(args.format)
+    orig_cols = list(pd.read_csv(cfg.input_file, nrows=0).columns) if cfg and cfg.input_file.is_file() else None
     retarget(
         scene_xml_path=args.scene,
         csv_path=args.data,
         out_path=args.output,
         site_prefix=fmt.site_prefix,
         orientation_specs=fmt.orientation_specs,
+        direct_mapping=fmt.input_column_map(),
+        original_columns=orig_cols,
         fps=args.fps,
         use_orientation=args.use_orientation,
         ignore_kps=args.ignore_kps,

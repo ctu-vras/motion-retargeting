@@ -12,7 +12,7 @@ import pandas as pd
 def _kp_pattern(prefix: str = "BODY_25:") -> re.Pattern[str]:
     escaped = re.escape(prefix) if prefix else ""
     prefix_group = f"(?:{escaped})?" if escaped else ""
-    return re.compile(rf"^{prefix_group}(?P<name>[^_]+)_(?P<axis>[xyz])$")
+    return re.compile(rf"^{prefix_group}(?P<name>.+)_(?P<axis>[xyz])$")
 
 
 def strip_prefix(name: str, prefix: str = "kp:") -> str:

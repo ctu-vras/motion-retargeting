@@ -38,8 +38,6 @@ class PipelineConfig:
     ignore_columns: List[int] = field(default_factory=list)
     ignore_rows: List[int] = field(default_factory=list)
     ignore_kps: List[str] = field(default_factory=list)
-    direct_mapping: Dict[str, Dict[str, str]] = field(default_factory=dict)
-    interpolate_mapping: Dict[str, Dict[str, Any]] = field(default_factory=dict)
 
     # Retargeting settings
     steps_per_frame: int = 100
@@ -154,8 +152,6 @@ def load_config(config_path: str | Path) -> PipelineConfig:
         ignore_columns=[int(c) for c in (raw.get("ignore_columns") or [])],
         ignore_rows=[int(r) for r in ignore_rows],
         ignore_kps=[str(k) for k in (raw.get("ignore_kps") or [])],
-        direct_mapping=raw.get("direct_mapping") or {},
-        interpolate_mapping=raw.get("interpolate_mapping") or {},
         steps_per_frame=int(raw.get("steps_per_frame", 100)),
         steps_init=int(raw.get("steps_init", 100)),
         use_orientation=bool(raw.get("use_orientation", False)),
