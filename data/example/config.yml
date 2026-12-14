@@ -4,7 +4,7 @@ format: "body25_example"  # format name in assets/formats/ or path to format YAM
 
 # === Pipeline ===
 preprocess: true
-calibrate: true
+calibrate: false
 compute_sizes: true
 add_mocaps: true
 retarget: true
@@ -20,3 +20,12 @@ timestep: 3.33E-2             # in seconds, assumed constant throughout the data
 ignore_columns: []            # numeric indices of columns to ignore, starting from 0
 ignore_rows: []               # numeric indices of rows to ignore, starting from 0
 ignore_kps: []                # keypoint names to exclude from retargeting (e.g. ["Nose"])
+
+# === Rendering ===
+render_touch: false
+render_vision: true
+render_scene: true
+camera_target: "hip"                  # body name to anchor/track (null for world origin)
+camera_pos: [0.0, 0.0, 1.3]           # position relative to camera_target (meters)
+camera_orientation: [0.0, 0.0, 90.0]  # Euler [rx, ry, rz] degrees (null to auto-aim at target)
+background_color: [1.0, 1.0, 1.0]     # RGB in [0..1], [0..255], or "#RRGGBB" (null for black)

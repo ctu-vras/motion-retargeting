@@ -2,7 +2,7 @@ from __future__ import annotations
 
 from dataclasses import dataclass, field
 from pathlib import Path
-from typing import Any, Dict, List, Optional
+from typing import Any, Dict, List, Optional, Tuple
 import yaml
 
 from src.formats import FormatSpec, load_format
@@ -49,6 +49,11 @@ class PipelineConfig:
     render_touch: bool = False
     render_vision: bool = False
     render_scene: bool = False
+    camera_name: str = "top"
+    camera_target: Optional[str] = None
+    camera_pos: Optional[Tuple[float, float, float]] = None
+    camera_orientation: Optional[Tuple[float, float, float]] = None
+    background_color: Optional[Tuple[float, float, float]] = None
 
     @property
     def base_scene_xml(self) -> Path:
@@ -95,6 +100,32 @@ def _as_int_or_none(val: Any) -> Optional[int]:
     if val is None or val == "":
         return None
     return int(val)
+
+
+def _as_vec3_or_none(val: Any, field_name: str) -> Optional[Tuple[float, float, float]]:
+    if val is None or val == "":
+        return None
+    if len(val) != 3:
+        raise ValueError(f"Expected 3 numbers for '{field_name}', got {val}")
+    return (float(val[0]), float(val[1]), float(val[2]))
+
+
+def _parse_rgb_color(val: Any) -> Optional[Tuple[float, float, float]]:
+    """Parse RGB color as hex ('#rrggbb'), 0..1 floats, or 0..255 ints into [0, 1] floats."""
+    if val is None or val == "":
+        return None
+    if isinstance(val, str):
+        s = val.strip().lstrip("#")
+        if len(s) != 6:
+            raise ValueError(f"Invalid hex color '{val}'; expected '#RRGGBB'.")
+        return tuple(int(s[i : i + 2], 16) / 255.0 for i in (0, 2, 4))  # type: ignore[return-value]
+    rgb = _as_vec3_or_none(val, "background_color")
+    assert rgb is not None
+    if max(rgb) > 1.0:
+        rgb = (rgb[0] / 255.0, rgb[1] / 255.0, rgb[2] / 255.0)
+    if any(c < 0.0 or c > 1.0 for c in rgb):
+        raise ValueError(f"background_color values must be in [0, 1] or [0, 255], got {val}")
+    return rgb
 
 
 def load_config(config_path: str | Path) -> PipelineConfig:
@@ -159,4 +190,9 @@ def load_config(config_path: str | Path) -> PipelineConfig:
         render_touch=bool(raw.get("render_touch", False)),
         render_vision=bool(raw.get("render_vision", False)),
         render_scene=bool(raw.get("render_scene", False)),
+        camera_name=str(raw.get("camera_name") or "top"),
+        camera_target=str(raw["camera_target"]) if raw.get("camera_target") else None,
+        camera_pos=_as_vec3_or_none(raw.get("camera_pos"), "camera_pos"),
+        camera_orientation=_as_vec3_or_none(raw.get("camera_orientation"), "camera_orientation"),
+        background_color=_parse_rgb_color(raw.get("background_color")),
     )

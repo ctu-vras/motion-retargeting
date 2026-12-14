@@ -161,6 +161,11 @@ def run_pipeline(cfg: PipelineConfig) -> None:
                 render_touch=cfg.render_touch,
                 render_vision=cfg.render_vision,
                 render_scene=cfg.render_scene,
+                camera_name=cfg.camera_name,
+                camera_target=cfg.camera_target,
+                camera_pos=cfg.camera_pos,
+                camera_orientation=cfg.camera_orientation,
+                background_color=cfg.background_color,
             )
             logger.debug("Simulation finished in %.2f s", time.perf_counter() - t0)
 
