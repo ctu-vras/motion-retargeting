@@ -71,7 +71,8 @@ motion-retargeting/
 │   │   └── v2.json
 │   │
 │   ├── formats/
-│   │   └── body25.yml
+│   │   ├── body25.yml
+│   │   └── body25_example.yml
 │   │
 │   ├── img/
 │   │   ├── banner.png

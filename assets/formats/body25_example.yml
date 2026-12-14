@@ -1,0 +1,25 @@
+name: body25_example
+extends: body25
+coord_suffixes: ["_1", "_2", "_3"]
+
+aliases:
+  LEar: LeftEar
+  REar: RightEar
+  LEye: LeftEye
+  REye: RightEye
+  LShoulder: LeftShoulder
+  RShoulder: RightShoulder
+  LElbow: LeftElbow
+  RElbow: RightElbow
+  LWrist: LeftWrist
+  RWrist: RightWrist
+  LHip: LeftHip
+  RHip: RightHip
+  LKnee: LeftKnee
+  RKnee: RightKnee
+  LAnkle: LeftAnkle
+  RAnkle: RightAnkle
+
+interpolate_mapping:
+  MidHip: {a: LHip, b: RHip, ratio: 0.5}
+  Neck: {a: LShoulder, b: RShoulder, ratio: 0.5}

@@ -1,10 +1,10 @@
-"""Declarative keypoint format schema loader."""
+"""Declarative keypoint format schema loader with inheritance and naming aliases."""
 
 from __future__ import annotations
 
 from dataclasses import dataclass, field
 from pathlib import Path
-from typing import Any, Dict, List, Optional, Tuple
+from typing import Any, Dict, Iterable, List, Optional, Set, Tuple
 import yaml
 
 
@@ -39,6 +39,10 @@ class FormatSpec:
     name: str
     site_prefix: str
     keypoints: List[str]
+    coord_suffixes: Tuple[str, str, str] = ("_x", "_y", "_z")
+    aliases: Dict[str, str] = field(default_factory=dict)
+    direct_mapping: Dict[str, Dict[str, str]] = field(default_factory=dict)
+    interpolate_mapping: Dict[str, Dict[str, Any]] = field(default_factory=dict)
     skeleton: List[SkeletonEdge] = field(default_factory=list)
     sites: Dict[str, SiteSpec] = field(default_factory=dict)
     calibration_targets: List[CalibrationTarget] = field(default_factory=list)
@@ -64,6 +68,27 @@ class FormatSpec:
             for tgt in self.calibration_targets
         ]
 
+    def input_column_map(self) -> Dict[str, Dict[str, str]]:
+        """Resolve `{kp: {'x': col_x, 'y': col_y, 'z': col_z}}` from overrides, aliases, and suffixes."""
+        sx, sy, sz = self.coord_suffixes
+        resolved: Dict[str, Dict[str, str]] = {}
+        for kp in self.keypoints:
+            if kp in self.direct_mapping:
+                spec = self.direct_mapping[kp]
+                resolved[kp] = {
+                    ax: str(spec[ax])
+                    for ax in ("x", "y", "z")
+                    if spec.get(ax)
+                }
+            else:
+                base = self.aliases.get(kp, kp)
+                resolved[kp] = {
+                    "x": f"{base}{sx}",
+                    "y": f"{base}{sy}",
+                    "z": f"{base}{sz}",
+                }
+        return resolved
+
 
 def _as_vec3(val: Any, field_name: str) -> Tuple[float, float, float]:
     if val is None:
@@ -71,6 +96,14 @@ def _as_vec3(val: Any, field_name: str) -> Tuple[float, float, float]:
     if len(val) != 3:
         raise ValueError(f"Expected 3 floats for '{field_name}', got {val}")
     return (float(val[0]), float(val[1]), float(val[2]))
+
+
+def _as_suffixes(val: Any) -> Tuple[str, str, str]:
+    if val is None:
+        return ("_x", "_y", "_z")
+    if len(val) != 3:
+        raise ValueError(f"Expected 3 coordinate suffixes for 'coord_suffixes', got {val}")
+    return (str(val[0]), str(val[1]), str(val[2]))
 
 
 def _resolve_format_path(format_ref: str | Path) -> Path:
@@ -89,18 +122,79 @@ def _resolve_format_path(format_ref: str | Path) -> Path:
     )
 
 
-def load_format(format_ref: str | Path) -> FormatSpec:
-    """Load and validate a keypoint format YAML specification."""
-    path = _resolve_format_path(format_ref)
+_DICT_MERGE_KEYS = ("sites", "orientation_specs", "aliases", "direct_mapping", "interpolate_mapping")
+
+
+def _load_merged_raw_format(
+    format_ref: str | Path,
+    seen: Optional[Set[Path]] = None,
+) -> Tuple[Path, Dict[str, Any]]:
+    path = _resolve_format_path(format_ref).resolve()
+    visited = set(seen or set())
+    if path in visited:
+        raise ValueError(f"Cyclic 'extends' reference in format file: {path}")
+    visited.add(path)
+
     with path.open("r", encoding="utf-8") as f:
         raw = yaml.safe_load(f) or {}
 
+    base_ref = raw.get("extends")
+    if not base_ref:
+        return path, raw
+
+    _, base_raw = _load_merged_raw_format(base_ref, seen=visited)
+    merged = dict(base_raw)
+    for k, v in raw.items():
+        if k == "extends":
+            continue
+        if k in _DICT_MERGE_KEYS and isinstance(base_raw.get(k), dict) and isinstance(v, dict):
+            combined = dict(base_raw[k])
+            for sub_k, sub_v in v.items():
+                if sub_v is None:
+                    combined.pop(sub_k, None)
+                else:
+                    combined[sub_k] = sub_v
+            merged[k] = combined
+        else:
+            merged[k] = v
+
+    if "name" not in raw:
+        merged["name"] = path.stem
+    return path, merged
+
+
+def load_format(format_ref: str | Path) -> FormatSpec:
+    """Load and validate a keypoint format YAML specification (supporting `extends`)."""
+    path, raw = _load_merged_raw_format(format_ref)
+
     name = str(raw.get("name") or path.stem)
     site_prefix = str(raw.get("site_prefix", "kp:"))
+    coord_suffixes = _as_suffixes(raw.get("coord_suffixes"))
     keypoints = [str(k) for k in (raw.get("keypoints") or [])]
     if not keypoints:
         raise ValueError(f"Format '{name}' in {path} defines no keypoints.")
     kp_set = set(keypoints)
+
+    aliases = {str(k): str(v) for k, v in (raw.get("aliases") or {}).items()}
+    for kp in aliases:
+        if kp not in kp_set:
+            raise ValueError(f"Alias '{kp}' is not in keypoints list for format '{name}'.")
+
+    direct_mapping: Dict[str, Dict[str, str]] = {}
+    for kp, spec in (raw.get("direct_mapping") or {}).items():
+        kp_name = str(kp)
+        if kp_name not in kp_set:
+            raise ValueError(f"direct_mapping '{kp_name}' is not in keypoints list for format '{name}'.")
+        direct_mapping[kp_name] = {
+            ax: str(spec[ax]) for ax in ("x", "y", "z") if spec and spec.get(ax)
+        }
+
+    interpolate_mapping = dict(raw.get("interpolate_mapping") or {})
+    for kp, spec in interpolate_mapping.items():
+        if str(kp) not in kp_set:
+            raise ValueError(f"interpolate_mapping '{kp}' is not in keypoints list for format '{name}'.")
+        if str(spec.get("a")) not in kp_set or str(spec.get("b")) not in kp_set:
+            raise ValueError(f"interpolate_mapping '{kp}' references unknown keypoint in '{name}'.")
 
     skeleton: List[SkeletonEdge] = []
     for item in raw.get("skeleton") or []:
@@ -154,6 +248,10 @@ def load_format(format_ref: str | Path) -> FormatSpec:
         name=name,
         site_prefix=site_prefix,
         keypoints=keypoints,
+        coord_suffixes=coord_suffixes,
+        aliases=aliases,
+        direct_mapping=direct_mapping,
+        interpolate_mapping=interpolate_mapping,
         skeleton=skeleton,
         sites=sites,
         calibration_targets=calibration_targets,
